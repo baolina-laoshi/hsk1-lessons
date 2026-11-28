@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁都, 什么也, 一…也没, 连…也</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>谁都, 什么也, 一…也没, 连…也</h1>
+  <p class="src">Кондрашевский: т. 2, урок 48 (вопросительные местоимения с обобщающим значением)</p>
+  <p class="lead">Все, никто, всё, ничего, везде, никуда, ни одного, даже. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["все", "我们班的同学[谁都]喜欢她。", "", "Её любят все в нашей группе."], ["никто", "已经十二点了，[谁也]不想睡觉。", "", "Уже полночь, а спать никто не хочет."], ["всё", "我[什么都]喜欢吃。", "", "Я ем всё."], ["ничего", "他病了，[什么也]不想吃。", "", "Он заболел и ничего не хочет есть."], ["никуда", "我累了，[哪儿也]不想去。", "", "Я устал и никуда не хочу."], ["никак", "箱子盖儿[怎么也]关不上。", "", "Крышку чемодана никак не закрыть."], ["ни одного", "图书馆里[一个人也]没有。", "", "В библиотеке ни души."], ["даже", "我[连]他姓什么[也]不知道。", "", "Я даже его фамилии не знаю."]], "theory": [["Местоимение + 都/也", ["谁, 什么, 哪儿, 怎么 без вопроса значат «любой, все, всё, везде, как угодно».", "Утверждение — 都: 谁都喜欢她, 我什么都喜欢吃, 他家里哪儿都很干净.", "Отрицание — 也 (или 都): 谁也不想睡觉, 什么也不想吃, 哪儿也不想去, 怎么也找不到.", "Местоимение стоит перед 都/也 и перед глаголом: 我什么也没买. С существительным: 他什么录音机都能修好, 他哪位作家的情况都想了解."], []], ["一 + счётное слово + 也/都 + 没/不", ["Полное отрицание: «ни одного, ни разу, нисколько».", "图书馆里一个人也没有, 我一次也没去过中国, 我一本中文书也没看过, 他一点儿也不了解."], []], ["连…也/都", ["«Даже»: выделяет то, что стоит после 连.", "他连故宫也没去过, 我连星期日也不能休息, 我连他姓什么也不知道, 他连喝水都要别人帮助."], []]], "blocks": [{"id": "pick", "name": "1. Какое местоимение", "intro": "谁, 什么, 哪儿 или 怎么.", "type": "mc", "items": [{"c": "Он заболел и ничего не хочет есть.", "q": "他病了，___也不想吃。", "o": ["什么", "谁", "哪儿", "怎么"], "a": ["什么"], "w": "Ничего — 什么也."}, {"c": "Я устал и никуда не хочу идти.", "q": "我累了，___也不想去。", "o": ["哪儿", "什么", "谁", "怎么"], "a": ["哪儿"], "w": "Никуда — 哪儿也."}, {"c": "Его любят все.", "q": "___都喜欢他。", "o": ["谁", "什么", "哪儿", "怎么"], "a": ["谁"], "w": "Все — 谁都."}, {"c": "Адреса не знаем, никак не можем найти его дом.", "q": "我们不知道他的地址，___也找不到他家。", "o": ["怎么", "什么", "谁", "哪儿"], "a": ["怎么"], "w": "Никак — 怎么也."}, {"c": "В его доме везде чисто.", "q": "他家里___都很干净。", "o": ["哪儿", "什么", "谁", "怎么"], "a": ["哪儿"], "w": "Везде — 哪儿都."}, {"c": "Он починит любой магнитофон.", "q": "他___录音机都能修好。", "o": ["什么", "谁", "哪儿", "怎么"], "a": ["什么"], "w": "Любой — 什么 + существительное + 都."}, {"c": "Он хочет расспросить всех.", "q": "他___都想问一问。", "o": ["谁", "什么", "哪儿", "怎么"], "a": ["谁"], "w": "Всех — 谁都."}]}, {"id": "dy", "name": "2. 都 или 也", "intro": "В утверждении — 都. В отрицании — 也 или 都.", "type": "mc", "items": [{"q": "我什么___喜欢吃。", "o": ["都", "也"], "a": ["都"], "w": "Утверждение — 都."}, {"q": "谁___不想睡觉。", "o": ["也", "都"], "a": ["也", "都"], "w": "Отрицание — можно и 也, и 都."}, {"q": "我们班的同学谁___喜欢她。", "o": ["都", "也"], "a": ["都"], "w": "Утверждение — 都."}, {"q": "我哪儿___不想去。", "o": ["也", "都"], "a": ["也", "都"], "w": "Отрицание — оба варианта."}, {"q": "他家里哪儿___很干净。", "o": ["都", "也"], "a": ["都"], "w": "Утверждение — 都."}]}, {"id": "pos", "name": "3. Порядок", "intro": "Местоимение перед 都/也 и перед глаголом.", "type": "mc", "items": [{"q": "Он починит любой магнитофон.", "o": ["他什么录音机都能修好。", "他都能修好什么录音机。", "他能修好什么录音机都。"], "a": ["他什么录音机都能修好。"], "w": "什么 + существительное + 都 + глагол."}, {"q": "Никто не пришёл.", "o": ["谁也没来。", "没谁也来。", "也谁没来。"], "a": ["谁也没来。"], "w": "谁也 + 没 + глагол."}, {"q": "Я ничего не купил.", "o": ["我什么也没买。", "我没买什么也。", "我什么没也买。"], "a": ["我什么也没买。"], "w": "什么也 перед 没."}]}, {"id": "yi", "name": "4. 一…也没", "intro": "Ни одного, ни разу.", "type": "mc", "items": [{"q": "В библиотеке никого нет.", "o": ["图书馆里一个人也没有。", "图书馆里没有一个人也。", "图书馆里一个人没有也。"], "a": ["图书馆里一个人也没有。"], "w": "一个人也 + 没有."}, {"q": "Я ни разу не был в Китае.", "o": ["我一次也没去过中国。", "我没去过一次也中国。", "我一次没也去过中国。"], "a": ["我一次也没去过中国。"], "w": "一次也 + 没 + глагол."}, {"q": "Мне не нужно ни копейки твоих денег.", "o": ["你的钱我一分也不要。", "你的钱我不要一分也。", "你的钱一分我也要不。"], "a": ["你的钱我一分也不要。"], "w": "一分也 + 不要."}, {"q": "Он совсем не знает, как дела в нашей группе.", "o": ["我们班的情况他一点儿也不了解。", "我们班的情况他不了解一点儿也。", "我们班的情况他也一点儿不了解。"], "a": ["我们班的情况他一点儿也不了解。"], "w": "一点儿也不 — «совсем не»."}, {"q": "这个星期他一天课___没上。", "o": ["也", "还", "就"], "a": ["也"], "w": "一…也没."}, {"q": "Я не читал ни одной китайской книги.", "o": ["我一本中文书也没看过。", "我没看过一本中文书也。", "我一本也中文书没看过。"], "a": ["我一本中文书也没看过。"], "w": "一本中文书也没看过."}]}, {"id": "lian", "name": "5. 连…也", "intro": "Даже.", "type": "mc", "items": [{"q": "Он даже в Гугуне не был.", "o": ["他连故宫也没去过。", "他也连故宫没去过。", "他连也故宫没去过。"], "a": ["他连故宫也没去过。"], "w": "连 + что + 也 + сказуемое."}, {"q": "Я даже не знаю его фамилии.", "o": ["我连他姓什么也不知道。", "我也连他姓什么不知道。", "我连他姓什么不知道也。"], "a": ["我连他姓什么也不知道。"], "w": "连…也不知道."}, {"q": "Я даже в воскресенье не могу отдохнуть.", "o": ["我连星期日也不能休息。", "我星期日连也不能休息。", "我连星期日不能也休息。"], "a": ["我连星期日也不能休息。"], "w": "连星期日也."}, {"q": "他___这么简单的问题也不会回答。", "o": ["连", "也", "都"], "a": ["连"], "w": "连…也."}, {"q": "我连这本书的名字___没听说过。", "o": ["也", "就", "才"], "a": ["也"], "w": "连…也."}]}, {"id": "err", "name": "6. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "我什么也喜欢吃。", "o": ["我什么都喜欢吃。", "我都什么喜欢吃。", "Ошибки нет"], "a": ["我什么都喜欢吃。"], "w": "В утверждении — 都."}, {"q": "他都谁想问。", "o": ["他谁都想问。", "他想都问谁。", "Ошибки нет"], "a": ["他谁都想问。"], "w": "谁 перед 都."}, {"q": "图书馆里没有一个人也。", "o": ["图书馆里一个人也没有。", "图书馆里也一个人没有。", "Ошибки нет"], "a": ["图书馆里一个人也没有。"], "w": "一个人也 + 没有."}, {"q": "他也连故宫没去过。", "o": ["他连故宫也没去过。", "他连故宫没也去过。", "Ошибки нет"], "a": ["他连故宫也没去过。"], "w": "连…也."}, {"q": "我没买什么也。", "o": ["我什么也没买。", "我什么没买也。", "Ошибки нет"], "a": ["我什么也没买。"], "w": "什么也 перед 没."}, {"q": "谁都不想睡觉。", "o": ["谁不想都睡觉。", "都谁不想睡觉。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "我一次也没去过中国。", "o": ["我没一次也去过中国。", "我一次没去过也中国。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}]}, {"id": "say", "name": "7. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, что ничего не хочешь есть.", "我什么也不想吃。"], ["Скажи, что сегодня никуда не пойдёшь.", "今天我哪儿也不去。"], ["Скажи, что этот иероглиф знают все.", "这个字谁都认识。"], ["Скажи, что ни разу не был в Пекине.", "我一次也没去过北京。"], ["Скажи, что в аудитории никого нет.", "教室里一个人也没有。"], ["Скажи, что даже не знаешь, как его зовут.", "我连他叫什么也不知道。"], ["Скажи, что дверь никак не открывается.", "门怎么也开不开。"], ["Скажи, что любишь всю китайскую еду.", "中国菜我什么都喜欢。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "都也连一", "store": "wh-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
