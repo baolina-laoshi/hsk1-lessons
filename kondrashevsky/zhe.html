@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>着 и предложения наличия, появления, исчезновения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>着 и предложения наличия, появления, исчезновения</h1>
+  <p class="src">Кондрашевский: т. 2, урок 34 (суффикс 着), урок 44 (наличие, появление, исчезновение)</p>
+  <p class="lead">Как что-то находится, в каком состоянии, что делается одновременно, кто появился и кто исчез. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["состояние", "门开[着]。", "", "Дверь открыта."], ["что где", "墙上挂[着][几张照片]。", "", "На стене висят несколько фотографий."], ["одновременно", "妈妈坐[着]喝咖啡。", "", "Мама сидит и пьёт кофе."], ["способ", "我们走[着]去吧。", "", "Пойдём пешком."], ["появление", "前边走过来[几个人]。", "", "Спереди подошли несколько человек."], ["исчезновение", "我们宿舍搬走[了一个人]。", "", "Из нашего общежития съехал один человек."]], "theory": [["着: состояние", ["Глагол + 着 — состояние, в котором находится человек или предмет: 门开着, 电脑关着呢, 他穿着一件新大衣, 他拿着一张报.", "Сравни: 他在穿大衣 «он (сейчас) надевает пальто» — 他穿着大衣 «он в пальто»."], []], ["Что где находится", ["Место + глагол с 着 + неопределённый предмет: 墙上挂着几张照片, 桌子上放着几本书, 牌子上写着两个字.", "Предмет неопределённый: с числом и счётным словом или без определения. ✗ 门上挂着那个牌子.", "Вопрос: 本子上画着什么？ 楼上住着人吗？"], []], ["Два действия сразу", ["Первый глагол с 着 — сопутствующее действие, второй — главное. По-русски часто деепричастием.", "孩子们站着唱歌儿 «дети поют стоя», 老师笑着回答问题 «учитель, улыбаясь, отвечает», 我们走着去吧 «пойдём пешком»."], ["我看着书写汉字。"]], ["Отрицание и вопрос", ["Отрицание: 没(有) + глагол + 着 — 门没开着, 本子上没写着汉字.", "Вопрос: …着没有？ — 电视开着没有？ или с 吗."], []], ["Появление и исчезновение", ["Место + глагол с 了 или с дополнительным элементом (来, 过来, 下来, 走) + неопределённый предмет.", "那儿来了很多人, 从车里走下来几个人, 我们宿舍搬走了一个人, 广场上开走了几辆车.", "Тот, кто появился или исчез, стоит после глагола и обычно с числом: ✗ 前边走过来我的朋友."], []]], "blocks": [{"id": "mean", "name": "1. Что выражает 着", "intro": "Определи значение.", "type": "mc", "items": [{"q": "门开着。", "o": ["состояние", "что где находится", "сопутствующее действие"], "a": ["состояние"], "w": "Дверь в состоянии «открыта»."}, {"q": "墙上挂着一张地图。", "o": ["что где находится", "состояние", "сопутствующее действие"], "a": ["что где находится"], "w": "Место + глагол с 着 + предмет."}, {"q": "老师笑着回答问题。", "o": ["сопутствующее действие", "что где находится", "состояние"], "a": ["сопутствующее действие"], "w": "Отвечает, улыбаясь."}, {"q": "他拿着一张报。", "o": ["состояние", "сопутствующее действие", "что где находится"], "a": ["состояние"], "w": "Держит в руках."}, {"q": "我们走着去吧。", "o": ["сопутствующее действие", "состояние", "что где находится"], "a": ["сопутствующее действие"], "w": "Способ: пойдём, шагая (пешком)."}, {"q": "桌子上放着几本书。", "o": ["что где находится", "состояние", "сопутствующее действие"], "a": ["что где находится"], "w": "Место + глагол с 着 + предмет."}]}, {"id": "exist", "name": "2. Что где", "intro": "Место + глагол с 着 + неопределённый предмет.", "type": "mc", "items": [{"q": "На стене висят несколько фотографий.", "o": ["墙上挂着几张照片。", "几张照片挂着墙上。", "墙上几张照片挂着。"], "a": ["墙上挂着几张照片。"], "w": "Место в начале."}, {"q": "На столе лежат несколько книг.", "o": ["桌子上放着几本书。", "桌子上放了着几本书。", "几本书放着桌子上。"], "a": ["桌子上放着几本书。"], "w": "了 и 着 вместе не ставят."}, {"q": "На табличке написаны два иероглифа.", "o": ["牌子上写着两个字。", "牌子写着上两个字。", "两个字写着牌子上。"], "a": ["牌子上写着两个字。"], "w": "牌子上 — место."}, {"q": "У реки сидят двое молодых людей.", "o": ["河边坐着两个年轻人。", "两个年轻人坐着河边。", "河边两个年轻人坐着。"], "a": ["河边坐着两个年轻人。"], "w": "Место + 坐着 + кто."}, {"q": "Что нарисовано в тетради?", "o": ["本子上画着什么？", "本子上什么画着？", "什么画着本子上？"], "a": ["本子上画着什么？"], "w": "什么 на месте предмета."}, {"q": "Какое предложение неправильное?", "o": ["门上挂着那个牌子。", "门上挂着一个牌子。", "门上挂着牌子。"], "a": ["门上挂着那个牌子。"], "w": "Предмет должен быть неопределённым, а 那个 его определяет."}]}, {"id": "two", "name": "3. Два действия", "intro": "Первый глагол с 着, второй — главный.", "type": "mc", "items": [{"q": "Дети поют стоя.", "o": ["孩子们站着唱歌儿。", "孩子们唱歌儿站着。", "孩子们站唱着歌儿。"], "a": ["孩子们站着唱歌儿。"], "w": "站着 + главное действие."}, {"q": "Мама сидит и пьёт кофе.", "o": ["妈妈坐着喝咖啡。", "妈妈喝着坐咖啡。", "妈妈喝咖啡坐着。"], "a": ["妈妈坐着喝咖啡。"], "w": "坐着 + 喝咖啡."}, {"q": "Учитель с улыбкой отвечает на наши вопросы.", "o": ["老师笑着回答我们的问题。", "老师回答着笑我们的问题。", "老师回答我们的问题笑着。"], "a": ["老师笑着回答我们的问题。"], "w": "笑着 + 回答."}, {"q": "Пойдём пешком.", "o": ["我们走着去吧。", "我们去走着吧。", "我们走去着吧。"], "a": ["我们走着去吧。"], "w": "走着去."}, {"q": "Мы пошли к ней с цветами.", "o": ["我们拿着花去看她。", "我们拿花着去看她。", "我们去看着她拿花。"], "a": ["我们拿着花去看她。"], "w": "拿着花 + 去看她."}, {"q": "Она пошла на приём в новых брюках.", "o": ["她穿着新裤子去参加招待会。", "她去参加招待会穿着着新裤子。", "她穿新裤子着去参加招待会。"], "a": ["她穿着新裤子去参加招待会。"], "w": "穿着 + одежда + главное действие."}]}, {"id": "neg", "name": "4. Отрицание и вопрос; 着 или 在", "intro": "没…着, …着没有, и чем 穿着 отличается от 在穿.", "type": "mc", "items": [{"q": "Дверь не открыта.", "o": ["门没开着。", "门不开着。", "门开着没。"], "a": ["门没开着。"], "w": "没 + глагол + 着."}, {"q": "Телевизор включён?", "o": ["电视开着没有？", "电视开没有着？", "电视没开着吗没有？"], "a": ["电视开着没有？"], "w": "…着没有？"}, {"q": "На тетради не написаны иероглифы.", "o": ["本子上没写着汉字。", "本子上不写着汉字。", "本子上写着没汉字。"], "a": ["本子上没写着汉字。"], "w": "没写着."}, {"c": "Он одет в новое пальто.", "q": "___", "o": ["他穿着新大衣。", "他在穿新大衣。"], "a": ["他穿着新大衣。"], "w": "Состояние — 着. 在穿 — «надевает прямо сейчас»."}, {"c": "Он прямо сейчас надевает пальто.", "q": "___", "o": ["他正在穿大衣。", "他穿着大衣。"], "a": ["他正在穿大衣。"], "w": "Действие в процессе — 正在."}, {"q": "Дверь открыта.", "o": ["门开着。", "门在开。"], "a": ["门开着。"], "w": "Состояние — 着."}]}, {"id": "app", "name": "5. Появление и исчезновение", "intro": "Место + глагол + кто появился или исчез.", "type": "mc", "items": [{"q": "Туда пришло много людей.", "o": ["那儿来了很多人。", "那儿来很多人了了。", "来了那儿很多人。"], "a": ["那儿来了很多人。"], "w": "Место + 来了 + кто."}, {"q": "Из машины вышли несколько человек.", "o": ["从车里走下来几个人。", "从车里下来走几个人。", "走下来从车里几个人。"], "a": ["从车里走下来几个人。"], "w": "Место + 走下来 + кто."}, {"q": "Из нашего общежития съехал один человек.", "o": ["我们宿舍搬走了一个人。", "我们宿舍了搬走一个人。", "一个人了搬走我们宿舍。"], "a": ["我们宿舍搬走了一个人。"], "w": "Место + 搬走了 + кто."}, {"q": "Какое предложение неправильное?", "o": ["前边走过来我的朋友。", "前边走过来几个人。", "前边走过来一位老人。"], "a": ["前边走过来我的朋友。"], "w": "После глагола — только неопределённый: «мой друг» сюда не подходит. Надо: 我的朋友从前边走过来了."}, {"q": "广场上开走了几辆车。", "o": ["С площади уехали несколько машин.", "На площадь приехали несколько машин.", "На площади стоят несколько машин."], "a": ["С площади уехали несколько машин."], "w": "开走 — уехать."}]}, {"id": "order", "name": "6. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["墙上", "挂", "着", "一张", "地图"], "a": ["墙上挂着一张地图"], "w": "Место + V着 + предмет."}, {"t": ["孩子们", "站", "着", "唱歌儿"], "a": ["孩子们站着唱歌儿"], "w": "V着 + главное действие."}, {"t": ["门", "没", "开", "着"], "a": ["门没开着"], "w": "没 + V + 着."}, {"t": ["我们", "走", "着", "去", "吧"], "a": ["我们走着去吧"], "w": "走着去."}, {"t": ["前边", "走", "过来", "几个", "人"], "a": ["前边走过来几个人"], "w": "Место + глагол + кто."}, {"t": ["我", "看", "着", "书", "写", "汉字"], "a": ["我看着书写汉字"], "w": "看着书 + 写汉字."}]}, {"id": "err", "name": "7. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "墙上挂一张地图着。", "o": ["墙上挂着一张地图。", "墙上着挂一张地图。", "Ошибки нет"], "a": ["墙上挂着一张地图。"], "w": "着 сразу после глагола."}, {"q": "门不开着。", "o": ["门没开着。", "门开不着。", "Ошибки нет"], "a": ["门没开着。"], "w": "Отрицание — 没."}, {"q": "妈妈喝着咖啡坐。", "o": ["妈妈坐着喝咖啡。", "妈妈坐喝着咖啡。", "Ошибки нет"], "a": ["妈妈坐着喝咖啡。"], "w": "Сопутствующее действие с 着 — первым."}, {"q": "桌子上放着了几本书。", "o": ["桌子上放着几本书。", "桌子上了放着几本书。", "Ошибки нет"], "a": ["桌子上放着几本书。"], "w": "着 и 了 вместе не ставят."}, {"q": "他在床上坐着看书。", "o": ["他在床上看着坐书。", "他坐着在床上看书书。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "前边走过来几个人。", "o": ["几个人前边走过来了了。", "前边几个人走过来着。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}]}, {"id": "say", "name": "8. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, что на стене висит карта.", "墙上挂着一张地图。"], ["Скажи, что на столе лежат две книги.", "桌子上放着两本书。"], ["Скажи, что дверь закрыта.", "门关着。"], ["Предложи пойти пешком.", "我们走着去吧。"], ["Скажи, что мама сидит и читает газету.", "妈妈坐着看报。"], ["Спроси, включён ли телевизор.", "电视开着没有？"], ["Скажи, что в класс вошли несколько новых студентов.", "教室里走进来几个新同学。"], ["Скажи, что из общежития съехали два человека.", "我们宿舍搬走了两个人。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "着了", "store": "zhe-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
