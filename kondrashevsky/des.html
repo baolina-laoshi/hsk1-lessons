@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дополнительный элемент степени</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>Дополнительный элемент степени</h1>
+  <p class="src">Кондрашевский, т. 1, урок 25 (там он называется «дополнение результата»)</p>
+  <p class="lead">Оценивает действие: как, насколько хорошо, быстро, рано. Отвечает на вопрос 怎么样？ Между глаголом и оценкой всегда стоит 得. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["без дополнения", "他跑得[很快]。", "他跑得怎么样？", "Он бегает быстро."], ["с дополнением", "他说汉语说得[很流利]。", "他说汉语说得怎么样？", "Он бегло говорит по-китайски."], ["дополнение впереди", "他汉语说得[很流利]。", "", "По-китайски он говорит бегло."], ["отрицание", "他睡得[不太早]。", "", "Он ложится не очень рано."], ["вопрос да/нет", "你休息得[好不好]？", "", "Ты хорошо отдохнул?"], ["тема в начале", "老师的问题你回答得[很对]。", "", "На вопросы преподавателя ты ответил правильно."]], "theory": [["Что это", ["Оценка действия, которое уже было или повторяется регулярно.", "Схема: подлежащее + глагол + 得 + оценка.", "Оценку чаще всего выражает прилагательное с наречием: 很好, 不太快, 真早."], ["我们休息得很好。", "他唱得很好听。"]], ["Отрицание и наречия степени", ["不 и 很, 太, 真, 非常 ставятся перед оценкой, а не перед глаголом.", "✗ 他不说得好 → 他说得不好."], ["我跳舞跳得不好。", "他来得不太早。"]], ["Вопрос", ["К оценке: 怎么样 после 得 — 你写得怎么样？", "Да/нет: повторяем оценку — 写得好不好？ или 写得好吗？"], ["你休息得好不好？"]], ["Если есть дополнение", ["Глагол повторяется: глагол + дополнение + тот же глагол + 得 + оценка.", "После глагола с 得 дополнение стоять не может: ✗ 他说得汉语很好.", "Глагольно-именные сочетания (睡觉, 唱歌, 跳舞, 吃饭, 游泳) тоже удваиваются: 唱歌唱得, 跳舞跳得."], ["我妈妈做饭做得很好吃。", "我写汉字写得不太快。"]], ["Дополнение впереди", ["Первый глагол можно убрать, а дополнение поставить перед глаголом: 他汉语说得很好.", "Длинное дополнение-тема ставится в начало: 老师的问题你回答得很对."], ["妈妈做的点心我吃得很多。"]], ["也, 都 и другие наречия", ["При удвоении глагола — перед вторым глаголом или перед оценкой.", "我吃饭也吃得很好 = 我吃饭吃得也很好."], ["他汉字也写得很好看。"]], ["Чего не бывает", ["К глаголу с 得 не присоединяют 了, 过, 着: ✗ 他说了得很好.", "Не путай 得 и 的: 他说得很好 «он хорошо говорит», 他说的话 «слова, которые он сказал»."], []]], "blocks": [{"id": "build", "name": "1. Собери", "intro": "Выбери правильное предложение.", "type": "mc", "items": [{"q": "Он бегает быстро.", "o": ["他跑得很快。", "他很快跑得。", "他跑很快得。"], "a": ["他跑得很快。"], "w": "Глагол + 得 + оценка."}, {"q": "Мы хорошо отдохнули.", "o": ["我们休息得很好。", "我们很好休息得。", "我们休息很好得。"], "a": ["我们休息得很好。"], "w": "Оценка стоит после 得."}, {"q": "Он поёт красиво.", "o": ["他唱歌唱得很好听。", "他唱得歌很好听。", "他唱歌得很好听。"], "a": ["他唱歌唱得很好听。"], "w": "唱歌 — глагол с дополнением, глагол повторяется: 唱歌唱得."}, {"q": "Он встаёт рано.", "o": ["他起得很早。", "他很早起得。", "他起很早得。"], "a": ["他起得很早。"], "w": "起床 сокращается до 起, дальше 得 + оценка. Можно и 他起床起得很早."}, {"q": "Бабушка хорошо водит машину.", "o": ["奶奶开车开得很好。", "奶奶开得车很好。", "奶奶很好开车。"], "a": ["奶奶开车开得很好。"], "w": "Дополнение 车 — глагол повторяется."}, {"q": "Он бегло говорит по-китайски.", "o": ["他汉语说得很流利。", "他说得汉语很流利。", "他汉语很流利说得。"], "a": ["他汉语说得很流利。"], "w": "Дополнение 汉语 можно вынести перед глаголом, тогда глагол не повторяется."}, {"q": "Моя мама вкусно готовит.", "o": ["我妈妈做饭做得很好吃。", "我妈妈做得饭很好吃。", "我妈妈很好吃做饭。"], "a": ["我妈妈做饭做得很好吃。"], "w": "做饭 + 做得 + оценка."}, {"q": "Ты пишешь иероглифы красиво.", "o": ["你汉字写得很好看。", "你写得汉字很好看。", "你汉字很好看写得。"], "a": ["你汉字写得很好看。"], "w": "Дополнение перед глаголом, глагол один."}]}, {"id": "neg", "name": "2. Отрицание и вопрос", "intro": "Куда ставить 不 и как спросить.", "type": "mc", "items": [{"c": "Он лёг спать не рано.", "q": "他睡得___。", "o": ["不早", "早不", "没早", "不得早"], "a": ["不早"], "w": "不 стоит перед оценкой."}, {"c": "Я танцую плохо.", "q": "我跳舞跳得___。", "o": ["不好", "好不", "没好", "不得好"], "a": ["不好"], "w": "Отрицание — перед оценкой."}, {"c": "Спроси, как он ответил на вопросы.", "q": "他回答问题回答得___？", "o": ["怎么样", "什么", "怎么", "哪儿"], "a": ["怎么样"], "w": "Вопрос к оценке — 怎么样."}, {"c": "Спроси, хорошо ли ты отдохнул.", "q": "你休息得___？", "o": ["好不好", "不好吗", "好没好", "不得好"], "a": ["好不好"], "w": "Утвердительно-отрицательный вопрос строится из оценки: 好不好."}, {"c": "Он пишет иероглифы не очень быстро.", "q": "他写汉字写得___快。", "o": ["不太", "太不", "没", "不得"], "a": ["不太"], "w": "不太 + прилагательное = «не очень»."}, {"q": "Какой вопрос правильный?", "o": ["你起得早不早？", "你起不起得早？", "你不起得早吗？"], "a": ["你起得早不早？"], "w": "Повторяется оценка, а не глагол."}, {"q": "Где отрицание стоит правильно?", "o": ["他说汉语说得不流利。", "他不说汉语说得流利。", "他说汉语不说得流利。"], "a": ["他说汉语说得不流利。"], "w": "不 всегда перед оценкой."}]}, {"id": "de", "name": "3. 得 или 的", "intro": "Похожи по звучанию, но работают по-разному.", "type": "mc", "items": [{"q": "他说___很好。", "o": ["得", "的"], "a": ["得"], "w": "После глагола и перед оценкой — 得."}, {"q": "这是妈妈做___点心。", "o": ["的", "得"], "a": ["的"], "w": "«Пирожные, которые сделала мама» — определение, 的."}, {"q": "他汉字写___很好看。", "o": ["得", "的"], "a": ["得"], "w": "Оценка действия — 得."}, {"q": "老师说___练习他做得不好。", "o": ["的", "得"], "a": ["的"], "w": "«Упражнения, о которых говорил учитель» — определение, 的."}, {"q": "你昨天睡___晚不晚？", "o": ["得", "的"], "a": ["得"], "w": "Оценка действия — 得."}, {"q": "他是我很好___朋友。", "o": ["的", "得"], "a": ["的"], "w": "Определение к существительному — 的."}]}, {"id": "adv", "name": "4. 也 и 都", "intro": "Куда ставить наречие, когда глагол повторяется.", "type": "mc", "items": [{"q": "Я тоже хорошо поел. Какой вариант верный?", "o": ["我吃饭也吃得很好。", "我吃饭吃得很也好。", "我吃饭吃也得很好。"], "a": ["我吃饭也吃得很好。"], "w": "При повторе глагола 也 ставится перед вторым глаголом (или перед оценкой: 吃得也很好)."}, {"q": "Они все хорошо говорят по-китайски.", "o": ["他们说汉语都说得很好。", "他们都说汉语说得都很好。", "他们说汉语说都得很好。"], "a": ["他们说汉语都说得很好。"], "w": "都 — перед вторым глаголом."}, {"q": "Он тоже пишет иероглифы красиво.", "o": ["他汉字也写得很好看。", "他汉字写得很也好看。", "他汉字写也得很好看。"], "a": ["他汉字也写得很好看。"], "w": "Если дополнение впереди, 也 ставится перед глаголом: 汉字也写得…"}, {"q": "Я тоже погулял хорошо. Найди неверный вариант.", "o": ["我玩儿也得很好。", "我也玩儿得很好。", "我玩儿得也很好。"], "a": ["我玩儿也得很好。"], "w": "Между глаголом и 得 ничего ставить нельзя."}]}, {"id": "order", "name": "5. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["他", "来", "得", "很", "早"], "a": ["他来得很早"], "w": "Глагол + 得 + оценка."}, {"t": ["我", "说", "汉语", "说", "得", "不", "好"], "a": ["我说汉语说得不好"], "w": "Повтор глагола, 不 перед оценкой."}, {"t": ["她", "汉字", "写", "得", "很", "好看"], "a": ["她汉字写得很好看"], "w": "Дополнение перед глаголом."}, {"t": ["你", "休息", "得", "怎么样"], "a": ["你休息得怎么样"], "w": "怎么样 после 得."}, {"t": ["我", "跳舞", "跳", "得", "不", "太", "好"], "a": ["我跳舞跳得不太好"], "w": "跳舞 + 跳得 + 不太好."}, {"t": ["妈妈", "做", "的", "点心", "我", "吃", "得", "很", "多"], "a": ["妈妈做的点心我吃得很多"], "w": "Длинное дополнение-тема в начале."}, {"t": ["他", "起床", "起", "得", "早", "不", "早"], "a": ["他起床起得早不早"], "w": "Вопрос: 早不早 после 得."}]}, {"id": "err", "name": "6. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "他说得汉语很好。", "o": ["他说汉语说得很好。", "他汉语说很好得。", "Ошибки нет"], "a": ["他说汉语说得很好。"], "w": "После 得 дополнение не ставят."}, {"q": "我不睡得很晚。", "o": ["我睡得不晚。", "我睡不得晚。", "Ошибки нет"], "a": ["我睡得不晚。"], "w": "不 перед оценкой."}, {"q": "他说了得很好。", "o": ["他说得很好。", "他说得了很好。", "Ошибки нет"], "a": ["他说得很好。"], "w": "С 得 глагол не принимает 了."}, {"q": "你写汉字写得怎么样？", "o": ["你写汉字怎么样写得？", "你写得汉字怎么样？", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё правильно."}, {"q": "他唱歌得很好听。", "o": ["他唱歌唱得很好听。", "他唱得歌很好听。", "Ошибки нет"], "a": ["他唱歌唱得很好听。"], "w": "唱歌 — глагол + дополнение, глагол повторяется."}, {"q": "她做饭做的很好吃。", "o": ["她做饭做得很好吃。", "她做的饭做很好吃。", "Ошибки нет"], "a": ["她做饭做得很好吃。"], "w": "Оценка действия — 得, а не 的."}, {"q": "我汉字写得也很好。", "o": ["我汉字写得很也好。", "我汉字写也得很好。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Так можно: 也 перед оценкой."}, {"q": "你休息得好吗不好？", "o": ["你休息得好不好？", "你休息不休息得好？", "Ошибки нет"], "a": ["你休息得好不好？"], "w": "Либо 好不好, либо 好吗."}]}, {"id": "tr", "name": "7. Переведи", "intro": "Выбери перевод.", "type": "mc", "items": [{"q": "Ты сегодня встал рано?", "o": ["你今天起得早吗？", "你今天早起得吗？", "你今天起早得吗？"], "a": ["你今天起得早吗？"], "w": "起得早 + 吗."}, {"q": "Он плавает не очень быстро.", "o": ["他游泳游得不太快。", "他不太快游泳。", "他游泳不太快得。"], "a": ["他游泳游得不太快。"], "w": "游泳游得 + 不太快."}, {"q": "Как ты сдал экзамен? (как написал)", "o": ["你考得怎么样？", "你怎么样考得？", "你考怎么样？"], "a": ["你考得怎么样？"], "w": "怎么样 после 得."}, {"q": "На вопросы учителя он ответил правильно.", "o": ["老师的问题他回答得很对。", "他回答得老师的问题很对。", "他很对回答老师的问题。"], "a": ["老师的问题他回答得很对。"], "w": "Дополнение-тема впереди, глагол не повторяется."}, {"q": "Он хорошо переводит.", "o": ["他翻译得很好。", "他很好翻译。", "他翻译很好得。"], "a": ["他翻译得很好。"], "w": "翻译得很好."}, {"q": "Мы вчера легли поздно.", "o": ["我们昨天睡得很晚。", "我们昨天很晚睡得。", "我们昨天睡很晚。"], "a": ["我们昨天睡得很晚。"], "w": "Оценка через 得."}]}, {"id": "say", "name": "8. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, как ты сегодня спал.", "我今天睡得很好。 / 我今天睡得不太好。"], ["Спроси друга, как он говорит по-китайски.", "你说汉语说得怎么样？ / 你汉语说得怎么样？"], ["Скажи, что твоя мама вкусно готовит.", "我妈妈做饭做得很好吃。"], ["Скажи, что ты пишешь иероглифы не очень красиво.", "我汉字写得不太好看。"], ["Спроси, рано ли он встаёт.", "你起得早不早？ / 你起床起得早吗？"], ["Похвали одногруппника: он хорошо ответил на вопросы.", "他回答问题回答得很好。"], ["Скажи, что ты бегаешь быстро и друг тоже.", "我跑得很快，我朋友也跑得很快。"], ["Скажи, что вчера вы танцевали очень весело.", "昨天我们跳舞跳得很高兴。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "得", "store": "des-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
