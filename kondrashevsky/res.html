@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Результативные морфемы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>Результативные морфемы</h1>
+  <p class="src">Кондрашевский: т. 2, уроки 38–39</p>
+  <p class="lead">Глагол говорит, что делали, морфема — чем кончилось: дочитал, понял, увидел, ошибся, дошёл. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["完 — закончить", "我做[完]了练习。", "", "Я доделал упражнения."], ["懂 — понять", "我听[懂]了老师的话。", "", "Я понял слова учителя."], ["见 — воспринять", "我看[见]他了。", "", "Я его увидел."], ["好 — как следует", "衣服做[好]了。", "", "Одежда готова."], ["错 — ошибиться", "你写[错]了。", "", "Ты написал неправильно."], ["到 — достичь", "我们走[到]医院了。", "", "Мы дошли до больницы."], ["在 — оказаться где", "书放[在]桌子上了。", "", "Книгу положили на стол."], ["给 — передать", "他送[给]我一张照片。", "", "Он подарил мне фотографию."], ["住 — закрепить", "我记[住]了他的电话号码。", "", "Я запомнил его номер телефона."], ["отрицание", "这本小说我还[没]看完呢。", "", "Этот роман я ещё не дочитал."]], "theory": [["Как устроено", ["Глагол + морфема = одно целое, между ними ничего не ставят.", "了 и дополнение идут после морфемы: 我听懂了老师的话.", "Отрицание: 没(有) + глагол + морфема, без 了 — 我没听懂. Ещё не: 还没…呢.", "Вопрос: …了没有？ / …了吗？ — 那封信你写好了没有？"], []], ["完, 懂, 见", ["完 — закончить: 吃完, 看完, 做完.", "懂 — понять: 听懂 (на слух), 看懂 (прочитав).", "见 — воспринять органами чувств: 看见 «увидеть», 听见 «услышать».", "Сравни: 看 «смотреть» — 看见 «увидеть»; 听 «слушать» — 听懂 «понять»."], []], ["好, 错", ["好 — сделано как надо, готово: 准备好, 做好, 写好, 说好 «договориться», 坐好 «сесть как следует», 没睡好 «плохо спал».", "错 — сделано неправильно: 写错, 走错路, 上错车, 拿错, 打错 (номер), 认错 «обознаться»."], []], ["到", ["1) Удалось достичь цели: 买到, 找到, 收到 «получить».", "2) До какого места: 走到医院, 学到第三十课, 寄到北京.", "3) До какого времени: 学到十二点, 睡到中午."], []], ["在, 给, 住, 上", ["在 + место — где оказался человек или предмет: 放在, 住在, 写在, 挂在, 忘在, 坐在.", "给 + кому — кому передали: 送给, 交给, 寄给, 发给.", "住 — закрепить, остановить: 记住 «запомнить», 站住 «остановиться», 停住.", "上 — надеть, достичь: 穿上, 考上大学 «поступить в университет»."], []]], "blocks": [{"id": "pick", "name": "1. Выбери морфему", "intro": "Ситуация подсказывает результат.", "type": "mc", "items": [{"c": "Я доел.", "q": "我吃___了。", "o": ["完", "懂", "见", "错"], "a": ["完"], "w": "Закончить — 完."}, {"c": "Я не понял на слух, что сказал учитель.", "q": "老师的话我没听___。", "o": ["懂", "完", "见", "好"], "a": ["懂"], "w": "Понять — 懂."}, {"c": "Ты написал иероглиф с ошибкой.", "q": "这个字你写___了。", "o": ["错", "好", "完", "见"], "a": ["错"], "w": "Неправильно — 错."}, {"c": "Ты пошёл не туда.", "q": "你走___路了。", "o": ["错", "到", "完", "懂"], "a": ["错"], "w": "走错路."}, {"c": "Наконец нашёл ключ.", "q": "我找___钥匙了。", "o": ["到", "完", "懂", "好"], "a": ["到"], "w": "Удалось найти — 到."}, {"c": "Вещи к поездке уже собраны.", "q": "旅行用的东西我已经准备___了。", "o": ["好", "错", "懂", "见"], "a": ["好"], "w": "Готово как надо — 好."}, {"c": "Я запомнил его номер.", "q": "我记___了他的电话号码。", "o": ["住", "完", "见", "错"], "a": ["住"], "w": "Запомнить — 记住."}, {"c": "Видишь ту гору?", "q": "你看___那座山了吗？", "o": ["见", "懂", "完", "好"], "a": ["见"], "w": "Увидеть — 看见."}, {"c": "Он поступил в университет.", "q": "他考___大学了。", "o": ["上", "到", "完", "好"], "a": ["上"], "w": "考上大学."}, {"c": "Я наелся, спасибо.", "q": "我吃___了，谢谢。", "o": ["好", "错", "懂", "见"], "a": ["好"], "w": "吃好了 — «я поел, мне хватит»."}]}, {"id": "proc", "name": "2. Делал или получилось", "intro": "Глагол без морфемы — процесс. С морфемой — результат.", "type": "mc", "items": [{"c": "Я смотрел, но не увидел его.", "q": "我看了，可是没看___他。", "o": ["见", "懂", "完"], "a": ["见"], "w": "Смотрел — 看, увидел — 看见."}, {"c": "Он слушал, но не понял.", "q": "他听了，可是没听___。", "o": ["懂", "见", "完"], "a": ["懂"], "w": "Слушал — 听, понял — 听懂."}, {"c": "Я искал весь день, но не нашёл.", "q": "我找了一天，可是没找___。", "o": ["到", "完", "懂"], "a": ["到"], "w": "Искал — 找, нашёл — 找到."}, {"c": "Кто-то зовёт тебя. Слышишь?", "q": "你听___了吗？", "o": ["见", "懂", "完"], "a": ["见"], "w": "Услышать — 听见."}, {"q": "我看完那本书了。", "o": ["Я дочитал ту книгу.", "Я читал ту книгу.", "Я понял ту книгу."], "a": ["Я дочитал ту книгу."], "w": "完 — закончил."}]}, {"id": "neg", "name": "3. Отрицание и вопрос", "intro": "没 + глагол + морфема, без 了.", "type": "mc", "items": [{"q": "Я ещё не дочитал роман.", "o": ["这本小说我还没看完呢。", "这本小说我还没看完了。", "这本小说我还不看完呢。"], "a": ["这本小说我还没看完呢。"], "w": "还没…呢, без 了."}, {"q": "Ты дописал то письмо?", "o": ["那封信你写好了没有？", "那封信你写没好了？", "那封信你没写好了吗？"], "a": ["那封信你写好了没有？"], "w": "…了没有？"}, {"q": "Вчера я плохо спал.", "o": ["昨天晚上我没睡好。", "昨天晚上我不睡好。", "昨天晚上我睡没好。"], "a": ["昨天晚上我没睡好。"], "w": "没 + 睡好."}, {"q": "Ты понял?", "o": ["你听懂了吗？", "你听了懂吗？", "你懂听了吗？"], "a": ["你听懂了吗？"], "w": "了 после морфемы."}]}, {"id": "zdg", "name": "4. 在, 到, 给", "intro": "Где оказался, до чего дошёл, кому передал.", "type": "mc", "items": [{"q": "他住___学生宿舍。", "o": ["在", "到", "给"], "a": ["在"], "w": "Где — 在."}, {"c": "Мы дошли до тридцатого урока.", "q": "我们学___第三十课了。", "o": ["到", "在", "给"], "a": ["到"], "w": "До какого места — 到."}, {"c": "Книгу я забыл дома.", "q": "我的书忘___家里了。", "o": ["在", "到", "给"], "a": ["在"], "w": "Где оказалась — 忘在."}, {"c": "Вчера спал до полудня.", "q": "他昨天睡___中午。", "o": ["到", "在", "给"], "a": ["到"], "w": "До какого времени — 到."}, {"c": "Тетрадь надо сдать учителю.", "q": "这个本子你应该交___老师。", "o": ["给", "到", "在"], "a": ["给"], "w": "Кому — 给."}, {"c": "Письмо он отправил в Пекин.", "q": "那封信他寄___北京了。", "o": ["到", "给", "在"], "a": ["到"], "w": "Куда дошло — 寄到."}, {"q": "他送___我一张照片。", "o": ["给", "到", "在"], "a": ["给"], "w": "Подарил кому — 送给."}]}, {"id": "order", "name": "5. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["我", "听", "懂", "了", "老师", "的", "话"], "a": ["我听懂了老师的话"], "w": "Глагол + морфема + 了 + дополнение."}, {"t": ["这本", "小说", "我", "还", "没", "看", "完", "呢"], "a": ["这本小说我还没看完呢"], "w": "还没 + глагол + морфема + 呢."}, {"t": ["你", "写", "错", "了"], "a": ["你写错了"], "w": "写错了."}, {"t": ["他", "送", "给", "我", "一张", "照片"], "a": ["他送给我一张照片"], "w": "送给 + кому + что."}, {"t": ["我们", "走", "到", "医院", "了"], "a": ["我们走到医院了"], "w": "走到 + место + 了."}, {"t": ["他", "每天", "都", "学", "到", "十二点"], "a": ["他每天都学到十二点"], "w": "学到 + время."}]}, {"id": "err", "name": "6. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "我完了练习。", "o": ["我做完了练习。", "我练习完了做。", "Ошибки нет"], "a": ["我做完了练习。"], "w": "完 — морфема, ей нужен глагол: 做完."}, {"q": "我听了懂老师的话。", "o": ["我听懂了老师的话。", "我懂听了老师的话。", "Ошибки нет"], "a": ["我听懂了老师的话。"], "w": "Между глаголом и морфемой ничего не ставят."}, {"q": "这本小说我还没看完了。", "o": ["这本小说我还没看完呢。", "这本小说我还不看完。", "Ошибки нет"], "a": ["这本小说我还没看完呢。"], "w": "С 没 — без 了."}, {"q": "昨天老师的话我不听懂。", "o": ["昨天老师的话我没听懂。", "昨天老师的话我听不懂了了。", "Ошибки нет"], "a": ["昨天老师的话我没听懂。"], "w": "О результате в прошлом — 没."}, {"q": "他住学生宿舍在。", "o": ["他住在学生宿舍。", "他在住学生宿舍。", "Ошибки нет"], "a": ["他住在学生宿舍。"], "w": "住在 + место."}, {"q": "我找到了钥匙。", "o": ["我找了到钥匙。", "我到找了钥匙。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "你走错路了。", "o": ["你走路错了了。", "你错走路了。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}]}, {"id": "say", "name": "7. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, что не понял, что сказал учитель.", "我没听懂老师的话。"], ["Спроси, сделал ли друг домашнее задание.", "你做完作业了没有？"], ["Скажи, что ещё не дочитал книгу.", "这本书我还没看完呢。"], ["Извинись: ты ошибся номером.", "对不起，我打错了。"], ["Скажи, что наконец купил нужный словарь.", "我买到了那本词典。"], ["Скажи, что вчера спал до десяти.", "我昨天睡到十点。"], ["Скажи, что запомнил все новые слова.", "生词我都记住了。"], ["Скажи, что подаришь маме фотографию.", "我要送给妈妈一张照片。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "完懂见好错到在给住上没", "store": "res-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
