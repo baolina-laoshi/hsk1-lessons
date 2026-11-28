@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>还, 再, 又, 就, 才</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>还, 再, 又, 就, 才</h1>
+  <p class="src">Кондрашевский: т. 2, уроки 35, 44, 45</p>
+  <p class="lead">Короткие наречия, которые меняют смысл всего предложения: ещё, снова, уже, только. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["还: всё ещё", "他[还]没来。", "", "Он ещё не пришёл."], ["再: ещё раз (будет)", "请[再]说一遍。", "", "Повторите, пожалуйста, ещё раз."], ["又: снова (уже было)", "他今天[又]来晚了。", "", "Он сегодня снова опоздал."], ["就: уже, рано", "他七点[就]来了。", "", "Он пришёл уже в семь."], ["才: только, поздно", "他十点[才]来。", "", "Он пришёл только в десять."], ["只有…才", "[只有]星期天他[才]有空。", "", "Свободен он только по воскресеньям."]], "theory": [["还", ["1) Всё ещё, по-прежнему: 还早呢, 他还没来.", "2) Вдобавок, к тому же: 我学习汉语，还学习英语.", "3) Ещё (хочу, нужно): 我还想买一本书."], ["他还在图书馆。"]], ["再", ["Повтор или продолжение действия, которое ещё будет: ещё раз, ещё немного.", "请再说一遍, 再坐一会儿, 我要再买一本书, 明天再来."], ["你再想想。"]], ["又", ["Действие уже повторилось: снова, опять.", "Обычно с 了: 他又来晚了, 今天又下雨了.", "Сравни: 他昨天又来了 «снова пришёл» — 你明天再来吧 «приходи ещё раз»."], []], ["就", ["1) Уже, рано, быстро: 他七点就来了, 我的孩子五岁就开始学画画儿了. Часто с 了.", "2) Сразу же: 我吃了饭就去看电影, 他一看见我就说….", "3) Именно: 这就是有名的长廊.", "4) То, тогда (после условия): 要是天气好，我们就去公园.", "5) В 就要…了: 飞机就要起飞了."], []], ["才", ["1) Только, поздно, с трудом: 你怎么现在才来？ 他去了三次才买到这本书.", "С 才 частица 了 обычно не ставится: 他十点才来.", "2) В 只有…才: только при этом условии — 只有星期天他才有空."], []], ["就 или 才", ["Говорящему кажется, что рано или быстро — 就.", "Поздно, долго, с трудом — 才.", "他八点就来了 — «уже в восемь» (рано). 他八点才来 — «только в восемь» (поздно)."], []]], "blocks": [{"id": "hzy", "name": "1. 还, 再 или 又", "intro": "Всё ещё, ещё раз или снова.", "type": "mc", "items": [{"c": "Он всё ещё спит.", "q": "他___在睡觉。", "o": ["还", "再", "又"], "a": ["还"], "w": "Всё ещё — 还."}, {"c": "Попроси повторить.", "q": "请___说一遍。", "o": ["再", "还", "又"], "a": ["再"], "w": "Повтор, который ещё будет, — 再."}, {"c": "Вчера опоздал и сегодня опять.", "q": "他昨天来晚了，今天___来晚了。", "o": ["又", "再", "还"], "a": ["又"], "w": "Повтор уже случился — 又."}, {"c": "Хочу купить ещё одну книгу.", "q": "我想___买一本书。", "o": ["再", "又", "还"], "a": ["再"], "w": "Ещё раз в будущем — 再."}, {"c": "Кроме китайского учу английский.", "q": "我学习汉语，___学习英语。", "o": ["还", "再", "又"], "a": ["还"], "w": "Вдобавок — 还."}, {"c": "Предложи гостю посидеть ещё.", "q": "你___坐一会儿吧。", "o": ["再", "又", "还"], "a": ["再"], "w": "Продолжение действия — 再."}, {"c": "Ещё рано.", "q": "___早呢。", "o": ["还", "再", "又"], "a": ["还"], "w": "还早呢 — «ещё рано»."}, {"c": "Сегодня опять пошёл дождь.", "q": "今天___下雨了。", "o": ["又", "再", "还"], "a": ["又"], "w": "Уже повторилось — 又."}, {"c": "Завтра приходи снова.", "q": "明天你___来吧。", "o": ["再", "又", "还"], "a": ["再"], "w": "Будущее — 再, а не 又."}]}, {"id": "jc", "name": "2. 就 или 才", "intro": "Рано и быстро — 就. Поздно и с трудом — 才.", "type": "mc", "items": [{"c": "Урок в восемь, он пришёл уже в полвосьмого.", "q": "他七点半___来了。", "o": ["就", "才"], "a": ["就"], "w": "Раньше, чем нужно, — 就."}, {"c": "Урок в восемь, он пришёл только в девять.", "q": "他九点___来。", "o": ["才", "就"], "a": ["才"], "w": "Поздно — 才."}, {"c": "Ребёнок уже в пять лет начал рисовать.", "q": "我的孩子五岁___开始学画画儿了。", "o": ["就", "才"], "a": ["就"], "w": "Рано — 就."}, {"c": "Почему ты только сейчас пришёл?", "q": "你怎么现在___来？", "o": ["才", "就"], "a": ["才"], "w": "Поздно — 才."}, {"c": "Ходил трижды, купил только в третий раз.", "q": "他去了三次___买到这本书。", "o": ["才", "就"], "a": ["才"], "w": "С трудом — 才."}, {"c": "Учитель прочитал один раз, и мы всё поняли.", "q": "老师只念了一遍，我们___听懂了。", "o": ["就", "才"], "a": ["就"], "w": "Быстро, легко — 就."}, {"q": "Какое предложение правильное?", "o": ["他十点才来。", "他十点才来了。"], "a": ["他十点才来。"], "w": "С 才 частицу 了 обычно не ставят."}, {"c": "О прошлом: он пришёл уже в восемь.", "q": "Какое предложение правильное?", "o": ["他八点就来了。", "他八点才来了。"], "a": ["他八点就来了。"], "w": "就 о прошлом обычно с 了."}]}, {"id": "jiu", "name": "3. Значения 就", "intro": "Сразу, именно, то.", "type": "mc", "items": [{"c": "Поем и сразу пойду в кино.", "q": "我吃了饭___去看电影。", "o": ["就", "才", "还"], "a": ["就"], "w": "Сразу же — 就."}, {"c": "Это и есть знаменитая галерея.", "q": "这___是有名的长廊。", "o": ["就", "才", "又"], "a": ["就"], "w": "Именно — 就."}, {"c": "Если погода хорошая, пойдём в парк.", "q": "要是天气好，我们___去公园。", "o": ["就", "才", "再"], "a": ["就"], "w": "要是…就 — «если…, то»."}, {"c": "Как только увидел меня, сразу сказал.", "q": "他一看见我___说：“你来了！”", "o": ["就", "才", "又"], "a": ["就"], "w": "一…就 — «как только…, сразу»."}, {"c": "Подожди, я скоро вернусь.", "q": "请等一下儿，我一会儿___来。", "o": ["就", "才", "还"], "a": ["就"], "w": "Скоро — 就."}]}, {"id": "zhi", "name": "4. 只有…才", "intro": "Только при этом условии.", "type": "mc", "items": [{"q": "只有星期天他___有空。", "o": ["才", "就", "还"], "a": ["才"], "w": "只有…才."}, {"q": "___多练习，才能说得好。", "o": ["只有", "要是", "还"], "a": ["只有"], "w": "Только если много практиковаться — 只有…才."}, {"c": "Если будет дождь, мы не пойдём.", "q": "要是下雨，我们___不去了。", "o": ["就", "才"], "a": ["就"], "w": "要是…就. 才 ставится после 只有."}, {"c": "Только сделав уроки, можно смотреть телевизор.", "q": "只有做完作业，___能看电视。", "o": ["才", "就", "又"], "a": ["才"], "w": "只有…才能."}, {"q": "只有他才知道。", "o": ["Знает только он.", "Он только что узнал.", "Он всё знает."], "a": ["Знает только он."], "w": "只有…才 подчёркивает единственное условие."}]}, {"id": "order", "name": "5. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["请", "再", "说", "一遍"], "a": ["请再说一遍"], "w": "再 перед глаголом."}, {"t": ["他", "今天", "又", "来", "了"], "a": ["他今天又来了", "今天他又来了"], "w": "又 перед глаголом, 了 в конце."}, {"t": ["他", "七点", "就", "起床", "了"], "a": ["他七点就起床了"], "w": "Время + 就 + глагол + 了."}, {"t": ["你", "怎么", "现在", "才", "来"], "a": ["你怎么现在才来"], "w": "Время + 才 + глагол."}, {"t": ["只有", "星期天", "他", "才", "有空"], "a": ["只有星期天他才有空", "他只有星期天才有空"], "w": "只有 + условие, 才 перед сказуемым."}, {"t": ["我", "吃", "了", "饭", "就", "去", "看", "电影"], "a": ["我吃了饭就去看电影"], "w": "V + 了 + … + 就 + следующее действие."}, {"t": ["他", "还", "在", "图书馆"], "a": ["他还在图书馆"], "w": "还 перед сказуемым."}]}, {"id": "err", "name": "6. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "明天你又来吧。", "o": ["明天你再来吧。", "明天你还来了吧。", "Ошибки нет"], "a": ["明天你再来吧。"], "w": "О будущем — 再."}, {"q": "他昨天再来了。", "o": ["他昨天又来了。", "他昨天还来了吧。", "Ошибки нет"], "a": ["他昨天又来了。"], "w": "Повтор уже случился — 又."}, {"q": "他十点才来了。", "o": ["他十点才来。", "他才十点来了。", "Ошибки нет"], "a": ["他十点才来。"], "w": "С 才 без 了."}, {"q": "只有星期天他就有空。", "o": ["只有星期天他才有空。", "只有星期天就他有空。", "Ошибки нет"], "a": ["只有星期天他才有空。"], "w": "只有…才."}, {"q": "我还想再买一本。", "o": ["我再想还买一本。", "我又想再买一本。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "还想再… — обычное сочетание."}, {"q": "我吃了饭就去看电影。", "o": ["我吃饭了才去看电影。", "我就吃了饭去看电影。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "请又说一遍。", "o": ["请再说一遍。", "请还说一遍。", "Ошибки нет"], "a": ["请再说一遍。"], "w": "Просьба повторить — 再."}]}, {"id": "say", "name": "7. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Попроси учителя повторить ещё раз.", "老师，请再说一遍。"], ["Скажи, что друг снова опоздал.", "我朋友又来晚了。"], ["Спроси, почему он пришёл только сейчас.", "你怎么现在才来？"], ["Скажи, что встал уже в шесть.", "我六点就起床了。"], ["Скажи, что свободен только в субботу.", "我只有星期六才有空。"], ["Скажи, что ещё не обедал.", "我还没吃午饭呢。"], ["Скажи, что после урока сразу пойдёшь домой.", "下了课我就回家。"], ["Скажи, что хочешь завтра прийти ещё раз.", "我明天想再来一次。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "还再又就才只有", "store": "adv-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
