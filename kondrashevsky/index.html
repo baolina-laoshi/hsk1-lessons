@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Грамматика по Кондрашевскому</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: оглавление прописей: каждый урок — клетка 田字格 с главным иероглифом темы
+PICTURE: колонка клеток с иероглифами, обведённых красным, слева от названий
+COLOUR and TYPE: бумага, тушь, красный #c8102e; Noto Serif SC и Golos Text
+LAYOUT: заголовок, затем список уроков в порядке учебника
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:860px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 28px;max-width:60ch}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+a.row{display:flex;gap:16px;align-items:center;padding:12px 16px 12px 12px;background:var(--card);border:1px solid var(--rule);border-radius:12px;color:inherit;text-decoration:none;min-height:44px}
+a.row:hover,a.row:focus-visible{border-color:var(--red);outline:none}
+.cell{flex:none;width:60px;aspect-ratio:1;border:2px solid var(--red);position:relative;display:grid;place-items:center;font:700 30px/1 "Noto Serif SC",serif;color:var(--red)}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell span{position:relative;z-index:1}
+.t{font-weight:600;font-size:18px;line-height:1.3}
+.s{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Грамматика по Кондрашевскому</h1>
+  <p class="lead">Интерактивные уроки на отработку грамматики первых двух томов. В каждом — объяснение, упражнения с разбором ошибок и устная часть.</p>
+  <ol id="list"></ol>
+</main>
+<script>
+{
+const L=[
+ ['des','得','Дополнительный элемент степени','т. 1, урок 25'],
+ ['modal-verbs','能','Модальные глаголы','т. 1, урок 26'],
+ ['le','了','了, 过, 要…了 и цель','т. 1, уроки 27–29; т. 2, урок 32'],
+ ['dur','次','Длительность и кратность','т. 2, уроки 31–32'],
+ ['num','万','Числа: приблизительно и большие','т. 2, урок 31'],
+ ['zhe','着','着 и предложения наличия, появления, исчезновения','т. 2, уроки 34, 44'],
+ ['adv','再','还, 再, 又, 就, 才','т. 2, уроки 35, 44, 45'],
+ ['bi','比','Сравнение: 比, 没有, 跟…一样','т. 2, уроки 36–37'],
+ ['howmuch','点','Насколько: 一点儿, 得多, 多/少/早/晚','т. 2, урок 37'],
+ ['res','完','Результативные морфемы','т. 2, уроки 38–39'],
+ ['dir','来','Дополнительный элемент направления','т. 2, уроки 41, 43'],
+ ['pot','懂','Дополнительный элемент возможности','т. 2, урок 42'],
+ ['shi-de','是','Конструкция 是…的','т. 2, урок 44'],
+ ['ba','把','Предложения с 把','т. 2, уроки 46–47'],
+ ['bei','被','Пассив: 被, 叫, 让','т. 2, уроки 48–49'],
+ ['wh','都','谁都, 什么也, 一…也没, 连…也','т. 2, урок 48']];
+document.getElementById('list').innerHTML=L.map(([f,z,t,s])=>`<li><a class="row" href="${f}.html"><span class="cell"><span>${z}</span></span><span><span class="t">${t}</span><br><span class="s">${s}</span></span></a></li>`).join('');
+}
+</script>
+</body>
+</html>
