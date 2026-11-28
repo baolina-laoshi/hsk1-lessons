@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>了, 过, 要…了 и цель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>了, 过, 要…了 и цель</h1>
+  <p class="src">Кондрашевский: т. 1, уроки 27–29 (了, 要…了), т. 2, урок 32 (过)</p>
+  <p class="lead">Состоялось ли действие, был ли такой опыт, вот-вот ли что-то случится, и зачем человек идёт или едет. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["состоялось", "我买[了]一本词典。", "", "Я купил словарь."], ["не состоялось", "我[没]买词典。", "", "Я не купил словарь."], ["изменение", "天冷[了]。", "", "Похолодало."], ["опыт", "我去[过]中国。", "", "Я бывал в Китае."], ["вот-вот", "火车[快要]开[了]。", "", "Поезд вот-вот отправится."], ["цель", "他到中国去[学习汉语]。", "", "Он едет в Китай учить китайский."]], "theory": [["Суффикс 了", ["Ставится после глагола и показывает, что действие состоялось.", "Дополнение обычно с определением: 买了一本词典, 买了新地图. Без него фраза звучит незаконченной: 我买了书… (и что?).", "В сказуемом из нескольких глаголов 了 ставится после последнего: 我去图书馆借了三本书."], ["昨天我买了一本词典。", "听了他的话，我很高兴。"]], ["Когда 了 не нужен", ["Регулярное, повторяющееся действие в прошлом: 以前他常常来看我.", "Постоянное состояние в прошлом: 去年他住在学生宿舍.", "Глаголы 是, 在, 姓, 叫 и т. п. — без 了."], []], ["了 в будущем", ["Если одно действие закончится до начала другого, 了 ставится и в будущем: 明天我吃了饭就去看电影. По-русски — деепричастием: «поужинав, пойду»."], ["我参观了工厂就回家。"]], ["Отрицание и вопрос", ["没(有) + глагол, 了 уходит: 我没买词典.", "Ещё не: 还没(有)…呢 — 他还没来呢.", "Вопрос: …了没有？ или 来没来？ (тогда без 了).", "Короткий ответ: 没有 / 还没有呢."], ["你做练习了没有？", "你写没写信？"]], ["Частица 了 в конце", ["Сообщает о новой ситуации, изменении: 天冷了, 我是大学生了, 我不去了."], ["他会说汉语了。"]], ["过: опыт", ["Глагол + 过: «когда-то было, приходилось». Важен сам опыт, а не результат.", "Отрицание: 没(有) + глагол + 过 — 我没去过中国. 过 при отрицании остаётся.", "Вопрос: 你去过中国吗？ / 你去过中国没有？"], ["我吃过中国菜。", "他没看过这个电影。"]], ["了 или 过", ["他去了北京 — уехал (и, возможно, ещё там).", "他去过北京 — бывал (сейчас уже нет)."], []], ["Вот-вот: 要…了", ["要…了, 快要…了, 快…了, 就要…了 — действие вот-вот произойдёт.", "Если есть слово времени, только 就要…了: 明天就要考试了, 火车还有十分钟就要开了.", "✗ 明天快要考试了."], ["快要下课了。", "飞机就要起飞了。"]], ["Цель: 到…去/来 + глагол", ["Кто-то 到 куда-то 去/来 делать что-то: 他到中国去学习汉语.", "Если уже ушёл и ещё не вернулся: 去了 в конце — 他到商店买东西去了.", "Можно и без 到: 他去商店买东西."], []]], "blocks": [{"id": "need", "name": "1. Нужен ли 了", "intro": "Выбери 了 или «ничего», если 了 здесь не нужен.", "type": "mc", "items": [{"q": "昨天我买___一本词典。", "o": ["了", "ничего"], "a": ["了"], "w": "Состоявшееся действие, дополнение с определением — 了."}, {"q": "以前他常常来___看我。", "o": ["ничего", "了"], "a": ["ничего"], "w": "Регулярное действие в прошлом — без 了."}, {"q": "明天我吃___饭就去看电影。", "o": ["了", "ничего"], "a": ["了"], "w": "Одно действие закончится до другого — 了 и в будущем."}, {"q": "我每天早上喝___一杯咖啡。", "o": ["ничего", "了"], "a": ["ничего"], "w": "Привычка, «каждое утро» — без 了."}, {"q": "在中国我认识___很多朋友。", "o": ["了", "ничего"], "a": ["了"], "w": "Действие состоялось: появились друзья."}, {"c": "Спрашиваешь, сколько журналов он собирается прочитать.", "q": "你看___几本杂志？", "o": ["ничего", "了"], "a": ["ничего"], "w": "Речь о будущем — без 了."}, {"c": "Спрашиваешь, сколько журналов он уже прочитал.", "q": "你看___几本杂志？", "o": ["了", "ничего"], "a": ["了"], "w": "Действие состоялось — 了."}, {"q": "他是___我们的老师。", "o": ["ничего", "了"], "a": ["ничего"], "w": "是 не принимает суффикс 了."}, {"q": "去年他住___在学生宿舍。", "o": ["ничего", "了"], "a": ["ничего"], "w": "Состояние в прошлом — без 了."}]}, {"id": "neg", "name": "2. Отрицание и вопрос", "intro": "没 или 不, остаётся ли 了 и 过.", "type": "mc", "items": [{"c": "Я не купил книгу.", "q": "我___买书。", "o": ["没", "不", "没了", "不是"], "a": ["没"], "w": "Не состоялось — 没."}, {"c": "Я не купил словарь.", "q": "我没买___词典。", "o": ["ничего", "了"], "a": ["ничего"], "w": "После 没 суффикс 了 уходит."}, {"c": "Он ещё не пришёл.", "q": "他还没来___。", "o": ["呢", "了", "过", "吗"], "a": ["呢"], "w": "还没…呢 — «ещё не»."}, {"c": "Я никогда не был в Китае.", "q": "我没去___中国。", "o": ["过", "了"], "a": ["过"], "w": "При отрицании опыта 过 сохраняется."}, {"c": "Завтра я не пойду.", "q": "明天我___去。", "o": ["不", "没"], "a": ["不"], "w": "Будущее, нежелание — 不. 没 говорит о прошлом."}, {"c": "Спроси, сделал ли он упражнения.", "q": "你做练习了___？", "o": ["没有", "不", "不是"], "a": ["没有"], "w": "…了没有？"}, {"c": "Спроси, пришёл ли он.", "q": "他来___来？", "o": ["没", "不", "了"], "a": ["没"], "w": "来没来？ — без 了."}, {"c": "A：你看了今天的报没有？ (ты ещё не читал)", "q": "B：___", "o": ["还没有呢。", "还不了。", "没了。"], "a": ["还没有呢。"], "w": "Короткий ответ «ещё нет»."}]}, {"id": "guo", "name": "3. 了 или 过", "intro": "Результат или опыт?", "type": "mc", "items": [{"c": "Спрашиваешь об опыте: «Ты когда-нибудь ел китайскую еду?»", "q": "你吃___中国菜吗？", "o": ["过", "了"], "a": ["过"], "w": "Опыт — 过."}, {"c": "Вчера в семь часов поужинал.", "q": "我昨天七点吃___晚饭。", "o": ["了", "过"], "a": ["了"], "w": "Конкретное состоявшееся действие — 了."}, {"c": "Бывал в Пекине, рассказываешь впечатления.", "q": "我去___北京，北京很漂亮。", "o": ["过", "了"], "a": ["过"], "w": "Опыт — 过."}, {"c": "Он уехал в Пекин, дома его нет.", "q": "他去___北京，现在不在家。", "o": ["了", "过"], "a": ["了"], "w": "Уехал и ещё там — 了. 去过 значило бы, что он уже вернулся."}, {"c": "Ни разу не видел этот фильм.", "q": "我没看___这个电影。", "o": ["过", "了"], "a": ["过"], "w": "Отрицание опыта — 没…过."}, {"c": "Спрашиваешь, бывал ли он в Шанхае.", "q": "你去过上海___？", "o": ["没有", "不", "了"], "a": ["没有"], "w": "去过…没有？"}]}, {"id": "soon", "name": "4. Вот-вот", "intro": "要…了 и его варианты.", "type": "mc", "items": [{"c": "Поезд отправляется через десять минут.", "q": "火车还有十分钟___开了。", "o": ["就要", "快要", "快"], "a": ["就要"], "w": "Есть указание времени — только 就要…了."}, {"q": "Где ошибка?", "o": ["明天快要考试了。", "明天就要考试了。", "快要下雨了。"], "a": ["明天快要考试了。"], "w": "Со словом времени 快要 не употребляется."}, {"q": "飞机就要起飞___。", "o": ["了", "过", "的"], "a": ["了"], "w": "要…了 закрывается 了."}, {"q": "快要下课了。", "o": ["Урок вот-вот закончится.", "Урок уже закончился.", "Урок закончился быстро."], "a": ["Урок вот-вот закончится."], "w": "快要…了 — вот-вот."}, {"q": "他下个月就要回国了。", "o": ["В следующем месяце он уже уезжает на родину.", "В прошлом месяце он вернулся на родину.", "Он хочет вернуться на родину."], "a": ["В следующем месяце он уже уезжает на родину."], "w": "就要…了 со словом времени."}, {"c": "Скоро стемнеет.", "q": "天___黑了，我们回家吧。", "o": ["快", "就", "过"], "a": ["快"], "w": "快…了 — «скоро стемнеет»."}]}, {"id": "aim", "name": "5. Зачем", "intro": "Придаточное цели: куда и зачем.", "type": "mc", "items": [{"c": "Он поедет в Китай изучать ушу.", "q": "他___中国去学习武术。", "o": ["到", "在", "从"], "a": ["到"], "w": "到 + место + 去 + цель."}, {"c": "Он ушёл в магазин за покупками, его сейчас нет.", "q": "___", "o": ["他到商店买东西去了。", "他到商店去了买东西。", "他买东西到商店去了。"], "a": ["他到商店买东西去了。"], "w": "Ушёл и ещё не вернулся: 去了 в конце."}, {"c": "Я пошёл в библиотеку и взял три книги.", "q": "___", "o": ["我去图书馆借了三本书。", "我去了图书馆借三本书。", "我去图书馆借三本书了了。"], "a": ["我去图书馆借了三本书。"], "w": "了 — после последнего глагола."}, {"c": "Завтра я поеду к другу в Шанхай.", "q": "明天我到上海去___朋友。", "o": ["看", "看了", "看过"], "a": ["看"], "w": "Будущее — без 了."}, {"c": "Я пришёл в класс и задал вопрос.", "q": "我来教室问___一个问题。", "o": ["了", "过", "ничего"], "a": ["了"], "w": "了 после последнего глагола."}]}, {"id": "order", "name": "6. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["我", "昨天", "买", "了", "一本", "词典"], "a": ["我昨天买了一本词典", "昨天我买了一本词典"], "w": "了 сразу после глагола."}, {"t": ["我", "去", "图书馆", "借", "了", "三本", "书"], "a": ["我去图书馆借了三本书"], "w": "了 после последнего глагола."}, {"t": ["你", "做", "练习", "了", "没有"], "a": ["你做练习了没有", "你做了练习没有"], "w": "…了没有 в конце."}, {"t": ["我", "没", "去", "过", "中国"], "a": ["我没去过中国"], "w": "没 + глагол + 过."}, {"t": ["火车", "快要", "开", "了"], "a": ["火车快要开了"], "w": "快要 + глагол + 了."}, {"t": ["他", "到", "上海", "去", "看", "朋友"], "a": ["他到上海去看朋友"], "w": "到 + место + 去 + цель."}, {"t": ["我", "还", "没", "吃", "饭", "呢"], "a": ["我还没吃饭呢"], "w": "还没…呢."}]}, {"id": "err", "name": "7. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "我没买了词典。", "o": ["我没买词典。", "我不买了词典。", "Ошибки нет"], "a": ["我没买词典。"], "w": "После 没 суффикс 了 не ставится."}, {"q": "以前他常常来了看我。", "o": ["以前他常常来看我。", "以前他常常了来看我。", "Ошибки нет"], "a": ["以前他常常来看我。"], "w": "Регулярное действие — без 了."}, {"q": "我不去过中国。", "o": ["我没去过中国。", "我去不过中国。", "Ошибки нет"], "a": ["我没去过中国。"], "w": "Отрицание опыта — 没…过."}, {"q": "明天快要考试了。", "o": ["明天就要考试了。", "明天快考试。", "Ошибки нет"], "a": ["明天就要考试了。"], "w": "Со словом времени — 就要…了."}, {"q": "我去了图书馆借三本书。", "o": ["我去图书馆借了三本书。", "我去图书馆了借三本书。", "Ошибки нет"], "a": ["我去图书馆借了三本书。"], "w": "了 после последнего глагола."}, {"q": "你写没写了信？", "o": ["你写没写信？", "你写了没写信？", "Ошибки нет"], "a": ["你写没写信？"], "w": "В вопросе 写没写 суффикс 了 опускается."}, {"q": "他去过北京没有？", "o": ["他去北京过没有？", "他没去过北京吗了？", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "听了他的话，我很高兴。", "o": ["听他的话了，我很高兴。", "听过他的话，我很高兴了。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно: «услышав его слова»."}]}, {"id": "say", "name": "8. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, что вчера купил две книги.", "我昨天买了两本书。"], ["Скажи, что ещё не сделал домашнее задание.", "我还没做作业呢。"], ["Спроси друга, бывал ли он в Пекине.", "你去过北京吗？ / 你去过北京没有？"], ["Скажи, что никогда не пробовал утку по-пекински.", "我没吃过北京烤鸭。"], ["Скажи, что скоро начнётся урок.", "快要上课了。"], ["Скажи, что завтра едешь в Шанхай навестить друга.", "明天我到上海去看朋友。"], ["Скажи, что поужинаешь и пойдёшь гулять.", "我吃了饭就去散步。"], ["Скажи, что поезд отправляется через пять минут.", "火车还有五分钟就要开了。"], ["Скажи, что брат ушёл в магазин за покупками.", "我哥哥到商店买东西去了。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "了过没要快就", "store": "le-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>

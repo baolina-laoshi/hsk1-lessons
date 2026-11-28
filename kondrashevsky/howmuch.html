@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Насколько: 一点儿, 得多, 多/少/早/晚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>Насколько: 一点儿, 得多, 多/少/早/晚</h1>
+  <p class="src">Кондрашевский: т. 2, урок 37 (дополнение количества); 一点儿 и 多/少 — т. 1</p>
+  <p class="lead">На сколько больше или меньше, «немного», «намного», а также «больше делай», «приходи раньше». Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["на сколько", "他比我小[三岁]。", "他比你小几岁？", "Он младше меня на три года."], ["намного", "今天比昨天冷[得多]。", "", "Сегодня намного холоднее, чем вчера."], ["чуть-чуть", "这件比那件贵[一点儿]。", "", "Эта вещь чуть дороже той."], ["стало лучше", "他好[多了]。", "", "Ему стало намного лучше."], ["раньше на", "我[早]来了[十分钟]。", "", "Я пришёл на десять минут раньше."], ["больше делай", "你应该[多]说汉语。", "", "Тебе надо больше говорить по-китайски."], ["немного чего-то", "喝[一点儿]水吧。", "", "Выпей немного воды."]], "theory": [["Разница с 比", ["Точная разница ставится после признака: 他比我小三岁, 这种笔比那种便宜两块钱, 这个班比那个班多五个学生.", "Вопрос: 多少 или 几 после признака — 这本书比那本贵多少？"], ["这件衣服比那件大一号。"]], ["Намного и немного", ["Намного: признак + 得多 — 贵得多, 大得多. Или 多了: 他好多了 (о том, что изменилось).", "Немного: признак + 一点儿 — 便宜一点儿, 他好一点儿了.", "После 比 нельзя 很, но можно 得多 и 一点儿: 今天比昨天冷得多."], []], ["一点儿 или 有点儿", ["有点儿 стоит перед прилагательным и часто выражает недовольство: 这件衣服有点儿贵, 我有点儿不舒服.", "一点儿 стоит после прилагательного — сравнение или просьба: 便宜一点儿吧, 请说得慢一点儿."], []], ["一点儿 + существительное", ["Немного чего-то: 一点儿水, 一点儿水果, 一点儿汉语.", "喝一点儿水吧, 妈妈让我再买一点儿水果, 他会说一点儿汉语."], []], ["多, 少, 早, 晚 перед глаголом", ["多看中文书 «читай больше», 少吃面包 «ешь меньше хлеба», 少穿一点儿衣服 «оденься полегче».", "С разницей: 早来三十分钟 «приди на полчаса раньше», 晚走一刻钟 «уйди на четверть часа позже», 我比他多吃了十个饺子."], []]], "blocks": [{"id": "diff", "name": "1. На сколько", "intro": "Разница стоит после признака.", "type": "mc", "items": [{"q": "Он младше меня на три года.", "o": ["他比我小三岁。", "他比我三岁小。", "他三岁比我小。"], "a": ["他比我小三岁。"], "w": "Признак + разница."}, {"q": "Эта ручка дешевле той на два юаня.", "o": ["这种笔比那种便宜两块钱。", "这种笔比那种两块钱便宜。", "这种笔两块钱比那种便宜。"], "a": ["这种笔比那种便宜两块钱。"], "w": "Признак + разница."}, {"q": "В этой группе на пять студентов больше.", "o": ["这个班比那个班多五个学生。", "这个班比那个班五个学生多。", "这个班多比那个班五个学生。"], "a": ["这个班比那个班多五个学生。"], "w": "多 + количество + существительное."}, {"q": "Эта одежда больше той на размер.", "o": ["这件衣服比那件大一号。", "这件衣服比那件一号大。", "这件衣服大一号比那件。"], "a": ["这件衣服比那件大一号。"], "w": "Признак + разница."}, {"q": "Насколько эта книга дороже той?", "o": ["这本书比那本贵多少？", "这本书比那本多少贵？", "这本书多少比那本贵？"], "a": ["这本书比那本贵多少？"], "w": "Вопрос стоит на месте разницы."}, {"q": "Я пришёл на пятнадцать минут раньше тебя.", "o": ["我比你早来了十五分钟。", "我比你十五分钟早来了。", "我比你早十五分钟了来。"], "a": ["我比你早来了十五分钟。"], "w": "早 перед глаголом, разница после."}]}, {"id": "much", "name": "2. Намного или немного", "intro": "得多, 多了, 一点儿.", "type": "mc", "items": [{"c": "Сегодня намного холоднее, чем вчера.", "q": "今天比昨天冷___。", "o": ["得多", "很", "非常"], "a": ["得多"], "w": "После 比 — 得多, а не 很."}, {"c": "Ему стало намного лучше.", "q": "他好___了。", "o": ["多", "很", "得多"], "a": ["多"], "w": "好多了."}, {"c": "Эта вещь чуть дороже той.", "q": "这件比那件贵___。", "o": ["一点儿", "有点儿", "很"], "a": ["一点儿"], "w": "Сравнение — 一点儿 после признака."}, {"c": "Ему стало немного лучше.", "q": "他好___了。", "o": ["一点儿", "有点儿", "得多"], "a": ["一点儿"], "w": "Немного — 一点儿."}, {"q": "这个比那个大得多。", "o": ["Этот намного больше того.", "Этот немного больше того.", "Этот такой же, как тот."], "a": ["Этот намного больше того."], "w": "得多 — намного."}]}, {"id": "ydr", "name": "3. 一点儿 или 有点儿", "intro": "有点儿 — перед прилагательным, 一点儿 — после.", "type": "mc", "items": [{"c": "Вещь дороговата, тебе не нравится.", "q": "这件衣服___贵。", "o": ["有点儿", "一点儿"], "a": ["有点儿"], "w": "Недовольство, перед прилагательным — 有点儿."}, {"c": "Просишь сделать дешевле.", "q": "便宜___吧。", "o": ["一点儿", "有点儿"], "a": ["一点儿"], "w": "Просьба — 一点儿 после прилагательного."}, {"c": "Тебе немного нездоровится.", "q": "我今天___不舒服。", "o": ["有点儿", "一点儿"], "a": ["有点儿"], "w": "有点儿 + 不舒服."}, {"c": "Попроси говорить помедленнее.", "q": "请说得慢___。", "o": ["一点儿", "有点儿"], "a": ["一点儿"], "w": "Просьба — 一点儿."}, {"c": "Сегодня холодновато.", "q": "今天___冷。", "o": ["有点儿", "一点儿"], "a": ["有点儿"], "w": "有点儿 перед прилагательным."}]}, {"id": "verb", "name": "4. Больше, меньше, раньше, позже", "intro": "多, 少, 早, 晚 перед глаголом.", "type": "mc", "items": [{"c": "Читай больше китайских книг.", "q": "___看中文书。", "o": ["多", "少", "早"], "a": ["多"], "w": "多 + глагол."}, {"c": "Ешь меньше хлеба.", "q": "___吃面包。", "o": ["少", "多", "晚"], "a": ["少"], "w": "少 + глагол."}, {"c": "Приходи на полчаса раньше.", "q": "你___来半个小时。", "o": ["早", "晚", "多"], "a": ["早"], "w": "早 + глагол + разница."}, {"c": "Я уйду на четверть часа позже.", "q": "我要___走一刻钟。", "o": ["晚", "早", "少"], "a": ["晚"], "w": "晚 + глагол + разница."}, {"c": "Я съел на десять пельменей больше него.", "q": "我比他___吃了十个饺子。", "o": ["多", "少", "早"], "a": ["多"], "w": "多 + глагол + количество."}, {"q": "Приходите завтра на десять минут раньше.", "o": ["明天早来十分钟。", "明天来十分钟早。", "明天十分钟早来。"], "a": ["明天早来十分钟。"], "w": "早 перед глаголом, разница после."}, {"c": "Оденься полегче.", "q": "___穿一点儿衣服吧。", "o": ["少", "多", "晚"], "a": ["少"], "w": "少穿 — «надень меньше»."}]}, {"id": "some", "name": "5. Немного чего-то", "intro": "一点儿 перед существительным.", "type": "mc", "items": [{"q": "Выпей немного воды.", "o": ["喝一点儿水吧。", "喝水一点儿吧。", "一点儿喝水吧。"], "a": ["喝一点儿水吧。"], "w": "Глагол + 一点儿 + существительное."}, {"q": "Мама попросила купить ещё немного фруктов.", "o": ["妈妈让我再买一点儿水果。", "妈妈让我买再一点儿水果。", "妈妈让我再一点儿买水果。"], "a": ["妈妈让我再买一点儿水果。"], "w": "再 перед глаголом, 一点儿 перед существительным."}, {"q": "Он немного говорит по-китайски.", "o": ["他会说一点儿汉语。", "他会一点儿说汉语。", "他说汉语一点儿。"], "a": ["他会说一点儿汉语。"], "w": "说一点儿汉语."}]}, {"id": "order", "name": "6. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["他", "比", "我", "小", "三岁"], "a": ["他比我小三岁"], "w": "Признак + разница."}, {"t": ["今天", "比", "昨天", "冷", "得", "多"], "a": ["今天比昨天冷得多"], "w": "冷得多."}, {"t": ["请", "说", "得", "慢", "一点儿"], "a": ["请说得慢一点儿"], "w": "慢一点儿."}, {"t": ["你", "应该", "多", "说", "汉语"], "a": ["你应该多说汉语"], "w": "多 + глагол."}, {"t": ["我", "比", "他", "早", "来", "了", "十分钟"], "a": ["我比他早来了十分钟"], "w": "早来了 + разница."}, {"t": ["喝", "一点儿", "水", "吧"], "a": ["喝一点儿水吧"], "w": "一点儿 + существительное."}]}, {"id": "err", "name": "7. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "他比我三岁小。", "o": ["他比我小三岁。", "他三岁比我小。", "Ошибки нет"], "a": ["他比我小三岁。"], "w": "Разница после признака."}, {"q": "这件衣服一点儿贵。", "o": ["这件衣服有点儿贵。", "这件衣服贵有点儿。", "Ошибки нет"], "a": ["这件衣服有点儿贵。"], "w": "Перед прилагательным — 有点儿."}, {"q": "请说得慢有点儿。", "o": ["请说得慢一点儿。", "请有点儿说得慢。", "Ошибки нет"], "a": ["请说得慢一点儿。"], "w": "После прилагательного — 一点儿."}, {"q": "他比我很多高。", "o": ["他比我高得多。", "他很比我高。", "Ошибки нет"], "a": ["他比我高得多。"], "w": "Намного — 高得多."}, {"q": "你应该说多汉语。", "o": ["你应该多说汉语。", "你多应该说汉语。", "Ошибки нет"], "a": ["你应该多说汉语。"], "w": "多 перед глаголом."}, {"q": "他好多了。", "o": ["他多好了。", "他好得多了了。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно: «ему намного лучше»."}, {"q": "这本书比那本贵多少？", "o": ["这本书比那本多少贵？", "这本书贵比那本多少？", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}]}, {"id": "say", "name": "8. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, на сколько лет ты младше или старше брата или сестры.", "我比我哥哥小……岁。 / 我比我妹妹大……岁。"], ["Попроси говорить чуть медленнее.", "请说得慢一点儿。"], ["Скажи, что эта вещь дороговата.", "这件衣服有点儿贵。"], ["Попроси продавца сделать подешевле.", "便宜一点儿吧。"], ["Скажи, что тебе стало намного лучше.", "我好多了。"], ["Посоветуй больше слушать и меньше переводить.", "多听，少翻译。"], ["Скажи, что пришёл на пять минут раньше.", "我早来了五分钟。"], ["Скажи, что Пекин намного больше твоего города.", "北京比我们的城市大得多。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "多少早晚一点儿得有", "store": "hm-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>

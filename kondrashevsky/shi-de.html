@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конструкция 是…的</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, где 是 и 的 обведены красным, а между ними подсвечено то, что выделяем
+PICTURE: живое предложение в клетках: переключаешь «когда / где / как / с кем / зачем / кто», и меняется выделенная часть и вопрос к ней
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтая подсветка маркером; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>Конструкция 是…的</h1>
+  <p class="lead">Действие уже произошло, и собеседник об этом знает. 是…的 выделяет подробность: когда, где, как, с кем, зачем или кто. Переключай, что выделить:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const LIVE=[
+ ['когда','我是[昨天]来的','你是什么时候来的？','Я приехал вчера.'],
+ ['где / откуда','我是[从上海]来的','你是从哪儿来的？','Я приехал из Шанхая.'],
+ ['как','我是[坐飞机]来的','你是怎么来的？','Я прилетел на самолёте.'],
+ ['с кем','我是[跟朋友]一起来的','你是跟谁一起来的？','Я приехал с другом.'],
+ ['зачем','我是来[看你]的','你是来干什么的？','Я приехал повидать тебя.'],
+ ['кто','是[我]告诉他的','是谁告诉他的？','Это я ему сказал.']];
+let L=0;
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${ch==='是'||ch==='的'?' key':''}${on?' hl':''}"><b>${ch}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=`Вопрос: <span class="zh">${q}</span> · ${ru}`;
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${x[0]}</button>`).join('');
+}
+
+const T=[
+ ['Что делает 是…的',['Говорит о действии, которое уже совершилось и известно обоим.','Новое в предложении — подробность: время, место, способ, с кем, цель, исполнитель.','是 ставится перед тем, что выделяем, 的 — в конце.'],['他是去年上大学的。','客人是十点钟走的。']],
+ ['了 или 是…的',['了 сообщает о самом событии: это новость.','是…的 уточняет детали события, о котором уже говорили.','Внутри 是…的 не ставят 了: ✗ 我是昨天来了的.'],['A：你去过中国吗？ B：去过。','A：你是什么时候去的？ B：我是前年去的。']],
+ ['Что можно выделить',['Время: 什么时候, 几点, 去年, 上星期.','Место: 在哪儿, 从哪儿.','Способ: 怎么, 坐飞机, 骑自行车, 走着.','С кем: 跟谁一起.','Цель: 来/去 + 干什么, 来看病.','Исполнителя: 是 перед подлежащим — 是我告诉他的.'],['我是从北京来的。','是谁告诉你的？']],
+ ['Отрицание',['不是…的. Часто в паре: 不是…，是…','В утверждении 是 иногда опускают: 我昨天来的.','В отрицании 是 не опускается: ✗ 我不昨天来的.','不是…的 отрицает подробность. Если события вообще не было, говорят 没(有): 我没去过中国.'],['我不是一个人来的，是跟朋友一起来的。']],
+ ['Куда ставить 的',['Дополнение-существительное: 的 может стоять перед ним — 我们是在公园照的相, 你是在哪儿上的车.','Так же с разделяемыми глаголами: 照的相, 上的车, 进的城, 吃的饭.','Дополнение-местоимение: 的 только в конце — 我是在路上遇见他的 (✗ 遇见的他).','Вариант с 的 в конце тоже правильный: 他是上星期去广州的.'],['他是上星期去的广州。']],
+ ['Как переводить на русский',['В русском выделение передаётся порядком слов: новое — в конце фразы.','我们是星期日去的颐和园 — В Ихэюань мы ездили в воскресенье.','他不是昨天进的城 — В город он приехал не вчера.','是我告诉他的 — Это я ему сказал.'],[]]
+];
+
+const B=[
+{id:'le',name:'1. 了 или 是…的',intro:'Сначала определи, сообщаем ли мы новость или уточняем детали того, что уже известно.',type:'mc',items:[
+ {c:'Друг ещё не знает, что твой брат уехал. Ты сообщаешь новость.',q:'你知道吗？___',o:['我哥哥去中国了。','我哥哥是去中国的。'],a:['我哥哥去中国了。'],w:'Само событие — новость, поэтому 了.'},
+ {c:'Друг знает, что брат в Китае, и спрашивает, когда он уехал.',q:'你哥哥___？',o:['是什么时候去的','什么时候去了'],a:['是什么时候去的'],w:'Событие известно, спрашиваем о времени — 是…的.'},
+ {c:'A：你去过上海吗？ B：去过。',q:'A：___',o:['你是跟谁一起去的？','你跟谁一起去了？'],a:['你是跟谁一起去的？'],w:'Поездка уже упомянута, теперь уточняем детали.'},
+ {c:'Ты видишь, что пришёл гость, и говоришь маме:',q:'妈妈，客人___！',o:['来了','是来的'],a:['来了'],w:'Сообщаешь о событии — 了.'},
+ {c:'A：客人来了。',q:'B：他___？',o:['是怎么来的','怎么来了'],a:['是怎么来的'],w:'Уточняем способ — 是…的. 怎么来了 звучит как удивление: «А чего это он пришёл?»'},
+ {c:'Ты рассказываешь о завтрашних планах.',q:'___',o:['我明天坐飞机去北京。','我明天是坐飞机去北京的。'],a:['我明天坐飞机去北京。'],w:'Действие ещё не совершилось. 是…的 говорит о том, что уже произошло.'},
+ {c:'A：你吃饭了吗？ B：吃了。',q:'A：___',o:['你是在哪儿吃的？','你在哪儿吃了？'],a:['你是在哪儿吃的？'],w:'Про еду уже сказано, спрашиваем место — 是…的.'},
+ {c:'Сообщаешь, что купил новый словарь.',q:'___',o:['我买了一本新词典。','我是买的一本新词典。'],a:['我买了一本新词典。'],w:'Это новость о самом действии, поэтому 了.'},
+ {c:'A：我认识你妹妹。',q:'B：你们___？',o:['是在哪儿认识的','在哪儿认识了'],a:['是在哪儿认识的'],w:'Знакомство уже состоялось и известно, уточняем место.'}]},
+{id:'focus',name:'2. Что выделено?',intro:'Определи, какую подробность выделяет 是…的.',type:'mc',items:[
+ {q:'他是去年上大学的。',o:['время','место','способ','цель'],a:['время'],w:'去年 — время.'},
+ {q:'我是在上海出生的。',o:['место','время','с кем','способ'],a:['место'],w:'在上海 — место.'},
+ {q:'小王是坐飞机来的。',o:['способ','место','цель','кто'],a:['способ'],w:'坐飞机 — способ.'},
+ {q:'他是来中国旅游的。',o:['цель','время','способ','с кем'],a:['цель'],w:'Приехал, чтобы путешествовать, — цель.'},
+ {q:'我是跟朋友一起来的。',o:['с кем','место','цель','время'],a:['с кем'],w:'跟朋友一起 — с кем.'},
+ {q:'是我告诉他的。',o:['кто','время','способ','место'],a:['кто'],w:'是 стоит перед подлежащим: выделен исполнитель.'},
+ {q:'我是从北京来的。',o:['место (откуда)','время','цель','способ'],a:['место (откуда)'],w:'从北京 — откуда.'},
+ {q:'他是写信告诉我的。',o:['способ','цель','кто','время'],a:['способ'],w:'Сообщил письмом — способ.'},
+ {q:'客人是十点钟走的。',o:['время','место','с кем','способ'],a:['время'],w:'十点钟 — время.'},
+ {q:'我是来看病的。',o:['цель','место','способ','время'],a:['цель'],w:'Пришёл на приём к врачу — цель.'}]},
+{id:'ask',name:'3. Задай вопрос',intro:'Выбери вопрос к выделенной части.',type:'mc',items:[
+ {q:'他是[去年]上大学的。',o:['他是什么时候上大学的？','他是在哪儿上大学的？','他是怎么上大学的？'],a:['他是什么时候上大学的？'],w:'Время — 什么时候.'},
+ {q:'我是[从北京]来的。',o:['你是从哪儿来的？','你是怎么来的？','你是什么时候来的？'],a:['你是从哪儿来的？'],w:'Откуда — 从哪儿.'},
+ {q:'小王是[坐飞机]来的。',o:['小王是怎么来的？','小王是跟谁来的？','小王是从哪儿来的？'],a:['小王是怎么来的？'],w:'Способ — 怎么.'},
+ {q:'我是[来看病]的。',o:['你是来干什么的？','你是怎么来的？','你是几点来的？'],a:['你是来干什么的？'],w:'Цель — 来干什么.'},
+ {q:'我是[跟朋友一起]来的。',o:['你是跟谁一起来的？','你是从哪儿来的？','谁是来的？'],a:['你是跟谁一起来的？'],w:'С кем — 跟谁.'},
+ {q:'[是我]告诉他的。',o:['是谁告诉他的？','你是怎么告诉他的？','你是什么时候告诉他的？'],a:['是谁告诉他的？'],w:'Исполнитель — 是谁…的.'},
+ {q:'我们是[在公园]照的相。',o:['你们是在哪儿照的相？','你们是什么时候照的相？','你们是跟谁照的相？'],a:['你们是在哪儿照的相？'],w:'Место — 在哪儿.'},
+ {q:'客人是[十点钟]走的。',o:['客人是几点走的？','客人是怎么走的？','客人是从哪儿走的？'],a:['客人是几点走的？'],w:'Час — 几点.'}]},
+{id:'neg',name:'4. Отрицание',intro:'不是…的 и когда без него.',type:'mc',items:[
+ {c:'Ты пришёл не один, а с другом.',q:'我___一个人来的，是跟朋友一起来的。',o:['不是','不','没','没有'],a:['不是'],w:'Отрицание подробности — 不是…的.'},
+ {c:'Он приехал не вчера, а позавчера.',q:'他___昨天来的，是前天来的。',o:['不是','没','不','没有'],a:['不是'],w:'不是…，是… — частая пара.'},
+ {c:'Ты здесь не по работе.',q:'我不是来工作的，___来旅行的。',o:['是','了','在','要'],a:['是'],w:'Во второй части тоже 是…的.'},
+ {c:'Фильм ты смотрел не в кинотеатре, а дома.',q:'我___在电影院看的电影，是在家看的。',o:['不是','没','不','没有'],a:['不是'],w:'Отрицаем место, а не просмотр — 不是.'},
+ {c:'Ты вообще не ездил в Китай.',q:'我___去过中国。',o:['没','不是'],a:['没'],w:'不是…的 отрицает подробность. Если события не было, нужен 没.'},
+ {q:'Где 是 опускать нельзя?',o:['我不是一个人来的。','我是昨天来的。','他是坐地铁来的。'],a:['我不是一个人来的。'],w:'В утверждении 是 иногда опускают, в отрицании — нет.'},
+ {c:'Ты родился не в Москве.',q:'我___在莫斯科出生的。',o:['不是','没','是不','没有'],a:['不是'],w:'不是 стоит перед выделяемой частью.'}]},
+{id:'order',name:'5. Порядок слов',intro:'Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.',type:'order',items:[
+ {t:['我','是','昨天','来','的'],a:['我是昨天来的'],w:'是 перед временем, 的 в конце.'},
+ {t:['他','是','坐','飞机','来','的'],a:['他是坐飞机来的'],w:'是 перед способом.'},
+ {t:['我们','是','在','公园','照','的','相'],a:['我们是在公园照的相','我们是在公园照相的'],w:'照相 — разделяемый глагол, 的 можно поставить внутрь: 照的相.'},
+ {t:['你','是','在哪儿','上','的','车'],a:['你是在哪儿上的车','你是在哪儿上车的'],w:'上的车 и 上车的 — оба варианта правильные.'},
+ {t:['我','是','在路上','遇见','他','的'],a:['我是在路上遇见他的'],w:'Дополнение-местоимение: 的 только в конце.'},
+ {t:['是','谁','告诉','你','的'],a:['是谁告诉你的'],w:'Выделяем исполнителя: 是 в начале.'},
+ {t:['我','不是','一个人','来','的'],a:['我不是一个人来的'],w:'不是 перед выделяемой частью.'},
+ {t:['他','是','来','中国','旅游','的'],a:['他是来中国旅游的'],w:'Цель: 是来…的.'},
+ {t:['他','是','跟','妈妈','一起','去','的'],a:['他是跟妈妈一起去的'],w:'是 перед 跟….'}]},
+{id:'err',name:'6. Найди ошибку',intro:'Выбери правильный вариант. Иногда ошибки нет.',type:'mc',items:[
+ {q:'我是昨天来了的。',o:['我是昨天来的。','我昨天是来了的。','Ошибки нет'],a:['我是昨天来的。'],w:'了 внутри 是…的 не ставят.'},
+ {q:'我不昨天来的。',o:['我不是昨天来的。','我昨天不来的。','Ошибки нет'],a:['我不是昨天来的。'],w:'В отрицании 是 не опускается.'},
+ {q:'我是在路上遇见的他。',o:['我是在路上遇见他的。','我在路上是遇见他的。','Ошибки нет'],a:['我是在路上遇见他的。'],w:'Местоимение — 的 после него.'},
+ {q:'我明天是坐火车去的。',o:['我明天坐火车去。','我是明天坐火车的。','Ошибки нет'],a:['我明天坐火车去。'],w:'О будущем 是…的 не говорит.'},
+ {q:'是他什么时候来的？',o:['他是什么时候来的？','他什么时候是来的？','Ошибки нет'],a:['他是什么时候来的？'],w:'是 стоит перед тем, что выделяем, то есть перед 什么时候.'},
+ {q:'我没是一个人来的。',o:['我不是一个人来的。','我是没一个人来的。','Ошибки нет'],a:['我不是一个人来的。'],w:'是 отрицается только через 不.'},
+ {q:'你是怎么来了？',o:['你是怎么来的？','你怎么是来的？','Ошибки нет'],a:['你是怎么来的？'],w:'Конструкция закрывается 的, а не 了.'},
+ {q:'他是坐飞机来的。',o:['他坐飞机是来的。','他是坐飞机来了。','Ошибки нет'],a:['Ошибки нет'],w:'Всё верно.'},
+ {q:'我们是星期日去的颐和园。',o:['我们星期日是去颐和园了。','我们是去的星期日颐和园。','Ошибки нет'],a:['Ошибки нет'],w:'的 перед дополнением-существительным — правильный вариант.'}]},
+{id:'tr',name:'7. Переведи',intro:'Выбери перевод, который передаёт, что именно выделено.',type:'mc',items:[
+ {c:'Ответ на «как ты добрался?»',q:'Я приехал на поезде.',o:['我是坐火车来的。','我坐火车来了。','我是坐火车来了。'],a:['我是坐火车来的。'],w:'Спрашивали о способе — 是…的.'},
+ {q:'Где вы познакомились?',o:['你们是在哪儿认识的？','你们在哪儿认识了？','你们是认识在哪儿的？'],a:['你们是在哪儿认识的？'],w:'Знакомство известно, спрашиваем место.'},
+ {q:'Это мама мне сказала.',o:['是妈妈告诉我的。','妈妈是告诉我的。','妈妈告诉我了的。'],a:['是妈妈告诉我的。'],w:'Выделен исполнитель: 是 перед подлежащим.'},
+ {q:'Я приехал в Китай учиться, а не работать.',o:['我是来中国学习的，不是来工作的。','我来中国是学习，不是工作了。','我是学习来中国的，不是工作的。'],a:['我是来中国学习的，不是来工作的。'],w:'Цель: 是来…的, 不是来…的.'},
+ {q:'В Гуанчжоу он ездил на прошлой неделе.',o:['他是上星期去的广州。','他上星期是去了广州。','他是去广州上星期的。'],a:['他是上星期去的广州。'],w:'Выделено время, 的 может стоять перед 广州.'},
+ {q:'Я родился не в Москве.',o:['我不是在莫斯科出生的。','我没在莫斯科出生的。','我是不在莫斯科出生的。'],a:['我不是在莫斯科出生的。'],w:'不是 перед выделяемой частью.'},
+ {q:'Когда ты начал учить китайский?',o:['你是什么时候开始学汉语的？','你什么时候开始学汉语了？','你是开始学汉语什么时候的？'],a:['你是什么时候开始学汉语的？'],w:'是 перед 什么时候, 的 в конце.'}]},
+{id:'say',name:'8. Скажи сам',intro:'Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.',type:'say',items:[
+ ['Друг вернулся из Пекина. Спроси, когда он туда ездил.','你是什么时候去北京的？ / 你是什么时候去的北京？'],
+ ['Спроси, с кем он ездил.','你是跟谁一起去的？'],
+ ['Спроси, как он добирался.','你是怎么去的？'],
+ ['Ответь, что ехал не на самолёте, а на поезде.','我不是坐飞机去的，是坐火车去的。'],
+ ['Скажи, в каком городе ты родился.','我是在……出生的。'],
+ ['Скажи, в каком году начал учить китайский.','我是……年开始学汉语的。'],
+ ['Объясни учителю, что пришёл задать вопрос.','我是来问问题的。'],
+ ['Спроси, кто тебе это сказал.','是谁告诉你的？'],
+ ['Скажи, что эту фотографию сделали в парке.','这张照片是在公园照的。'],
+ ['Скажи, что пришёл не один, а с сестрой.','我不是一个人来的，是跟妹妹一起来的。']]},
+{id:'theory',name:'Правила',type:'theory'}
+];
+
+const S={};let cur='le';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem('shide-tab',cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem('shide-tab');if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
