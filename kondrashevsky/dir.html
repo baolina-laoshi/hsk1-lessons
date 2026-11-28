@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дополнительный элемент направления</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>Дополнительный элемент направления</h1>
+  <p class="src">Кондрашевский: т. 2, урок 41 (простой), урок 43 (сложный)</p>
+  <p class="lead">来 — к говорящему, 去 — от него. Плюс места для дополнения, 了 и переносные значения 起来, 下去, 出来. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["сюда", "外边下雨了，快进[来]吧。", "", "Дождь, заходи скорее (говорящий внутри)."], ["туда", "他们已经进[去]了。", "", "Они уже вошли (говорящий снаружи)."], ["место внутри", "他回[宿舍]去了。", "", "Он вернулся в общежитие."], ["предмет", "她给我寄来了[一封信]。", "", "Она прислала мне письмо."], ["сложный", "他从外边走进[屋里]来了。", "", "Он вошёл в комнату с улицы."], ["起来 — начать", "大家都笑[起来]了。", "", "Все засмеялись."], ["下去 — продолжать", "请你说[下去]。", "", "Продолжай, пожалуйста."], ["出来 — распознать", "我一听就听[出来]了。", "", "Я сразу узнал по голосу."]], "theory": [["来 и 去", ["来 — движение к говорящему, 去 — от него: 快进来吧 (я внутри), 他们已经进去了 (я снаружи).", "Если перемещается сам говорящий, обычно 来: 可以进来吗？ 我马上就回来.", "起 сочетается только с 来: 快起来吧！"], []], ["Место", ["Дополнение-место ставится между глаголом и 来/去: 快进屋里来吧, 她没回宿舍去, 大夫下楼来了.", "✗ 他回来宿舍了."], []], ["Предмет", ["Две позиции: перед 来/去 или после них.", "你明天拿明信片来吗？ = 你明天拿来明信片吗？", "她给我们寄了一封信来 = 她给我们寄来了一封信."], []], ["Сложный: 进来, 出去, 上来, 回去…", ["Основной глагол — способ движения, 进/出/上/下/回/过/起 — направление, 来/去 — относительно говорящего: 走进来, 跑回去, 开过来, 站起来.", "Место — перед 来/去: 他跑上楼去了, 他游过河去了.", "Предмет — перед 来/去 или в конце: 他从桌子里拿出来一本词典."], []], ["Где 了", ["Без дополнения: 跑了出去 = 跑出去了.", "С местом: 了 в конце — 他们跑出学校来了.", "С предметом: 了 после всего направления, перед предметом — 爸爸给妈妈买回来了一个礼物."], []], ["Переносные значения", ["起来 — начать, появиться: 笑起来, 暖和起来. Дополнение между 起 и 来: 鼓起掌来, 谈起话来.", "起来 — собрать, убрать: 收起来, 包起来. 想起来 — вспомнить.", "下去 — продолжать: 说下去, 念下去.", "出来 — распознать, понять: 听出来, 看出来; 看不出来 «не могу определить»."], []]], "blocks": [{"id": "lq", "name": "1. 来 или 去", "intro": "Где находится говорящий?", "type": "mc", "items": [{"c": "Ты в комнате, на улице дождь, зовёшь друга.", "q": "快进___吧。", "o": ["来", "去"], "a": ["来"], "w": "К говорящему — 来."}, {"c": "Ты снаружи. Они вошли в здание.", "q": "他们已经进___了。", "o": ["去", "来"], "a": ["去"], "w": "От говорящего — 去."}, {"c": "Ты на улице, зовёшь друзей выйти.", "q": "天晴了，你们出___吧。", "o": ["来", "去"], "a": ["来"], "w": "Ко мне на улицу — 来."}, {"c": "Ты внутри и просишь курильщика выйти.", "q": "里边不能吸烟，请出___吧。", "o": ["去", "来"], "a": ["去"], "w": "Прочь от меня — 去."}, {"q": "请等一等，我马上就回___。", "o": ["来", "去"], "a": ["来"], "w": "Вернусь сюда — 来."}, {"c": "Ты внизу, зовёшь друга спуститься.", "q": "你下___吧。", "o": ["来", "去"], "a": ["来"], "w": "Ко мне вниз — 来."}, {"c": "Говоришь другу, что сейчас подойдёшь к нему.", "q": "我马上过___。", "o": ["去", "来"], "a": ["去"], "w": "Туда, к нему — 去."}, {"q": "不早了，快起___吧！", "o": ["来", "去"], "a": ["来"], "w": "起 — только с 来."}]}, {"id": "place", "name": "2. Место", "intro": "Место — между глаголом и 来/去.", "type": "mc", "items": [{"q": "Заходи скорее в комнату.", "o": ["快进屋里来吧。", "快进来屋里吧。", "快屋里进来吧。"], "a": ["快进屋里来吧。"], "w": "进 + место + 来."}, {"q": "В общежитие она не вернулась.", "o": ["她没回宿舍去。", "她没回去宿舍。", "她宿舍没回去。"], "a": ["她没回宿舍去。"], "w": "回 + место + 去."}, {"q": "Врач спустился вниз.", "o": ["大夫下楼来了。", "大夫下来楼了。", "大夫楼下来了。"], "a": ["大夫下楼来了。"], "w": "下 + 楼 + 来."}, {"q": "Сяо Ван уехал в город.", "o": ["小王进城去了。", "小王进去城了。", "小王去进城了。"], "a": ["小王进城去了。"], "w": "进 + 城 + 去."}, {"q": "Он вошёл в комнату с улицы.", "o": ["他从外边走进屋里来了。", "他从外边走进来屋里了。", "他从外边走屋里进来了。"], "a": ["他从外边走进屋里来了。"], "w": "走进 + место + 来."}, {"q": "Он побежал наверх.", "o": ["他跑上楼去了。", "他跑上去楼了。", "他跑楼上去了。"], "a": ["他跑上楼去了。"], "w": "跑上 + 楼 + 去."}]}, {"id": "obj", "name": "3. Предмет", "intro": "Предмет — перед 来/去 или после них. Иногда правильных ответов два.", "type": "mc", "items": [{"q": "Ты завтра принесёшь открытку?", "o": ["你明天拿明信片来吗？", "你明天拿来明信片吗？", "你明天拿明信片吗来？"], "a": ["你明天拿明信片来吗？", "你明天拿来明信片吗？"], "w": "Обе позиции правильные."}, {"q": "Она прислала нам письмо.", "o": ["她给我们寄来了一封信。", "她给我们寄了一封信来。", "她给我们寄来信了一封。"], "a": ["她给我们寄来了一封信。", "她给我们寄了一封信来。"], "w": "Обе позиции правильные."}, {"q": "Сяо Мин взял книгу в библиотеке.", "o": ["小明从图书馆借来一本书。", "小明从图书馆借书一本来。", "小明借来从图书馆一本书。"], "a": ["小明从图书馆借来一本书。"], "w": "借来 + предмет."}, {"q": "Какое предложение неправильное?", "o": ["他回来宿舍了。", "他回宿舍来了。", "他寄来了一本书。"], "a": ["他回来宿舍了。"], "w": "Место после 来 не ставят."}]}, {"id": "comp", "name": "4. Сложное направление", "intro": "Выбери недостающую часть.", "type": "mc", "items": [{"c": "Ты наверху. Он поднялся к тебе по лестнице.", "q": "他走___来了。", "o": ["上", "下", "出"], "a": ["上"], "w": "Наверх к говорящему — 走上来."}, {"c": "Учитель вошёл, все встали.", "q": "大家都站___来了。", "o": ["起", "上", "出"], "a": ["起"], "w": "站起来."}, {"c": "Он переплыл реку.", "q": "他游过河___了。", "o": ["去", "来"], "a": ["去"], "w": "Прочь от говорящего — 去."}, {"c": "Достал из ящика стола словарь.", "q": "他从桌子里拿___一本词典。", "o": ["出来", "进去", "上来"], "a": ["出来"], "w": "Наружу к себе — 拿出来."}, {"c": "Сними со стены старые фотографии.", "q": "请你从墙上拿___旧照片。", "o": ["下来", "上去", "出去"], "a": ["下来"], "w": "Вниз — 拿下来."}, {"c": "Сяо Ли переехал в новое общежитие.", "q": "小李搬进新宿舍___了。", "o": ["去", "来"], "a": ["去"], "w": "Туда — 去."}, {"c": "Будете есть здесь или возьмёте с собой?", "q": "你们在这儿吃还是带___？", "o": ["回去", "回来", "出来"], "a": ["回去"], "w": "Унести домой — 带回去."}]}, {"id": "le", "name": "5. Где 了", "intro": "Зависит от того, есть ли дополнение и какое.", "type": "mc", "items": [{"q": "Как только кончился урок, все выбежали.", "o": ["下课了，同学们都跑了出去。", "下课了，同学们都跑出去了。", "下课了，同学们都跑出了去。"], "a": ["下课了，同学们都跑了出去。", "下课了，同学们都跑出去了。"], "w": "Без дополнения — оба варианта."}, {"q": "Они выбежали из школы.", "o": ["他们跑出学校来了。", "他们跑出了学校来。", "他们跑了出学校来。"], "a": ["他们跑出学校来了。"], "w": "С местом — 了 в конце."}, {"q": "Папа купил маме подарок.", "o": ["爸爸给妈妈买回来了一个礼物。", "爸爸给妈妈买回了来一个礼物。", "爸爸给妈妈了买回来一个礼物。"], "a": ["爸爸给妈妈买回来了一个礼物。"], "w": "С предметом — 了 перед предметом."}, {"q": "Они спустились вниз.", "o": ["他们走下楼去了。", "他们走下了楼去。", "他们走了下楼去。"], "a": ["他们走下楼去了。"], "w": "С местом — 了 в конце."}]}, {"id": "fig", "name": "6. Переносные значения", "intro": "起来, 下去, 出来.", "type": "mc", "items": [{"c": "Все засмеялись.", "q": "大家都笑___了。", "o": ["起来", "下去", "出来"], "a": ["起来"], "w": "Начать — 起来."}, {"c": "Учитель велел читать дальше.", "q": "老师让我念___。", "o": ["下去", "起来", "出来"], "a": ["下去"], "w": "Продолжать — 下去."}, {"c": "Ты сразу узнал его по голосу.", "q": "我一听就听___了。", "o": ["出来", "起来", "下去"], "a": ["出来"], "w": "Распознать — 出来."}, {"c": "Долго думал и вспомнил.", "q": "我想了半天才想___。", "o": ["起来", "出来", "下去"], "a": ["起来"], "w": "Вспомнить — 想起来."}, {"c": "В эти дни потеплело.", "q": "这些天天气暖和___了。", "o": ["起来", "下去", "出来"], "a": ["起来"], "w": "С прилагательным — нарастание признака."}, {"c": "Пришла зима, летнюю одежду можно убрать.", "q": "夏天的衣服可以收___了。", "o": ["起来", "出来", "下去"], "a": ["起来"], "w": "Убрать, собрать — 收起来."}, {"c": "Не могу определить, из какой она страны.", "q": "她是哪国人，我看不___。", "o": ["出来", "起来", "下去"], "a": ["出来"], "w": "看不出来."}, {"q": "Все начали аплодировать.", "o": ["大家鼓起掌来了。", "大家鼓掌起来了。", "大家起来鼓掌了了。"], "a": ["大家鼓起掌来了。"], "w": "Дополнение между 起 и 来."}]}, {"id": "order", "name": "7. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["快", "进", "屋里", "来", "吧"], "a": ["快进屋里来吧"], "w": "Место между 进 и 来."}, {"t": ["他", "跑", "上", "楼", "去", "了"], "a": ["他跑上楼去了"], "w": "跑上 + 楼 + 去了."}, {"t": ["她", "给", "我", "寄", "来", "了", "一封", "信"], "a": ["她给我寄来了一封信"], "w": "寄来了 + предмет."}, {"t": ["大家", "都", "站", "起来", "了"], "a": ["大家都站起来了"], "w": "站起来了."}, {"t": ["大家", "鼓", "起", "掌", "来", "了"], "a": ["大家鼓起掌来了"], "w": "鼓起掌来."}, {"t": ["请", "你", "说", "下去"], "a": ["请你说下去"], "w": "说下去."}]}, {"id": "err", "name": "8. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "他回来宿舍了。", "o": ["他回宿舍来了。", "他宿舍回来了了。", "Ошибки нет"], "a": ["他回宿舍来了。"], "w": "Место — перед 来."}, {"q": "快进来屋里吧。", "o": ["快进屋里来吧。", "快屋里进来吧。", "Ошибки нет"], "a": ["快进屋里来吧。"], "w": "Место — перед 来."}, {"q": "大家鼓掌起来了。", "o": ["大家鼓起掌来了。", "大家起来鼓掌了了。", "Ошибки нет"], "a": ["大家鼓起掌来了。"], "w": "Дополнение между 起 и 来."}, {"q": "她是哪国人，我不能看出来。", "o": ["她是哪国人，我看不出来。", "她是哪国人，我看出来不。", "Ошибки нет"], "a": ["她是哪国人，我看不出来。"], "w": "Не получается — 看不出来."}, {"q": "他们跑出了学校来。", "o": ["他们跑出学校来了。", "他们跑学校出来了。", "Ошибки нет"], "a": ["他们跑出学校来了。"], "w": "С местом — 了 в конце."}, {"q": "她给我寄来了一封信。", "o": ["她给我寄了来一封信。", "她给我来寄了一封信。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "我想起来了。", "o": ["我想了起来来。", "我起来想了。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно: «вспомнил»."}]}, {"id": "say", "name": "9. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Позови друга зайти в комнату.", "快进来吧！ / 快进屋里来吧！"], ["Скажи, что скоро вернёшься.", "我马上就回来。"], ["Скажи, что мама прислала тебе письмо.", "妈妈给我寄来了一封信。"], ["Попроси друга завтра принести словарь.", "明天请你带词典来。"], ["Скажи, что все засмеялись.", "大家都笑起来了。"], ["Попроси рассказчика продолжать.", "请你说下去。"], ["Скажи, что вспомнил, как его зовут.", "我想起来他叫什么名字了。"], ["Скажи, что по голосу сразу понял, что это твой друг.", "我一听就听出来是我朋友。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "来去了起下出", "store": "dir-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
