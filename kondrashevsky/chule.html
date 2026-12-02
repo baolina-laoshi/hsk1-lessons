@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>除了…以外 и 把 с 在, 到, 给, 成, 作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/*
+VOICE: спокойная тетрадь ученика, учительская красная ручка
+IDEA: прописи 田字格, ключевые слова обведены красным, выделенная часть подсвечена маркером
+PICTURE: живое предложение в клетках, которое меняется по кнопкам
+COLOUR and TYPE: бумага, тушь, красный #c8102e, жёлтый маркер; Noto Serif SC и Golos Text
+LAYOUT: заголовок и живое предложение сверху, вкладки блоков, задания одной колонкой
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14161b);--card:light-dark(#fff,#1c1f26);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#6b6a66,#9c9b96);--red:light-dark(#c8102e,#ff6b6b);--redbg:light-dark(#fdecee,#3a1d21);--ok:light-dark(#1d6b3a,#6fd39a);--okbg:light-dark(#e6f4ea,#173226);--line:light-dark(#e6c9cc,#4a3135);--rule:light-dark(#e3e1da,#2d3038);--hl:light-dark(#fff1a8,#4d4317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.zh,.cell b{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.live{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.cells{display:flex;flex-wrap:wrap;row-gap:8px;margin-bottom:12px}
+.cell{width:clamp(44px,9vw,72px);aspect-ratio:1;border:1px solid var(--line);margin-left:-1px;position:relative;display:grid;place-items:center;background:var(--card);transition:background .35s}
+.cell::before,.cell::after{content:"";position:absolute;border:0 dashed var(--line)}
+.cell::before{left:50%;top:0;bottom:0;border-left-width:1px}
+.cell::after{top:50%;left:0;right:0;border-top-width:1px}
+.cell b{position:relative;z-index:1;font-size:clamp(26px,5.4vw,44px);font-weight:700;line-height:1}
+.cell.key{border:2px solid var(--red);z-index:2}.cell.key b{color:var(--red)}
+.cell.hl{background:var(--hl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.liveq{margin:0;font-size:15px;color:var(--mute)}.liveq .zh{font-size:20px;color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .in{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:500 15px "Golos Text",sans-serif;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav .score{margin-left:auto;flex:none;font-weight:600;color:var(--red);padding-left:12px;white-space:nowrap}
+.task{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 4px}
+.q{font-size:24px;margin:0 0 12px;line-height:1.5}
+.q .gap{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--red);text-align:center;color:var(--red)}
+.q mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;min-width:64px;padding:6px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 16px "Golos Text",sans-serif;cursor:pointer;text-align:left}
+.opt.zh{font-size:20px;font-weight:500}
+.opt:focus-visible,.tile:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--redbg);font-size:15px;display:none}
+.why.ok{border-color:var(--ok);background:var(--okbg)}
+.why.show{display:block}
+.why b{display:block;margin-bottom:2px}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.built{border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.tile{min-height:44px;padding:4px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 22px "Noto Serif SC",serif;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px "Golos Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.theory .task h3{margin:0 0 6px;font-size:22px;color:var(--red)}
+.theory ul{margin:0;padding-left:18px}.theory li{margin:3px 0}
+.ex{font-family:"Noto Serif SC",serif;font-size:18px;margin-bottom:0}
+.blockhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.blockhead p{margin:0;color:var(--mute);flex-basis:100%}
+.end{color:var(--mute);font-size:14px;padding-bottom:40px}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+@media(max-width:600px){.q{font-size:21px}}
+.src{font-size:14px;color:var(--mute);margin:0 0 6px}.src a{color:inherit}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <a class="back" href="./">← Все уроки</a>
+  <h1>除了…以外 и 把 с 在, 到, 给, 成, 作</h1>
+  <p class="src">Кондрашевский: т. 2, урок 47</p>
+  <p class="lead">«Кроме того, ещё», «за исключением» и случаи, когда без 把 не обойтись. Переключай варианты:</p>
+  <div class="live">
+    <div class="chips" id="chips"></div>
+    <div class="cells zh" id="cells"></div>
+    <p class="liveq" id="liveq"></p>
+  </div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main class="band" id="main"></main>
+<p class="band end">Счёт засчитывает только первую попытку. Кнопка «Заново» в каждом блоке перемешивает задания и сбрасывает ответы.</p>
+<script>
+{
+const D={"live": [["кроме того, ещё", "除了[一张床]以外，还有两把椅子。", "", "Кроме кровати, там ещё два стула."], ["тоже", "除了[她]以外，还有两个同学也觉得不舒服。", "", "Кроме неё, ещё двум студентам нездоровится."], ["за исключением", "除了[他]以外，我们都坐汽车去。", "", "Кроме него, все мы поехали на автобусе."], ["после подлежащего", "他除了[游泳]以外，还钓鱼了。", "", "Он, помимо плавания, ещё рыбачил."], ["把…在", "他把笔忘[在家里]了。", "", "Он забыл ручку дома."], ["把…给", "请把这封信交[给张教授]。", "", "Передайте, пожалуйста, это письмо профессору Чжану."], ["把…成", "他把“大夫”念[成]了“dàfu”。", "", "Он прочитал «dàifu» как «dàfu»."], ["把…作", "他们都把他看[作]家里人。", "", "Они считают его своим."]], "theory": [["除了…以外: «кроме того, ещё»", ["Помимо названного есть ещё что-то: после запятой 还, 也 или 又.", "房间里除了一张床以外，还有一张旧桌子和两把椅子.", "除了她以外，还有两个同学也觉得不舒服.", "以外 иногда опускают: 除了枣树，…."], []], ["除了…以外: «за исключением»", ["Всё, кроме названного: после запятой 都 (или 没有, 别的…都).", "除了他以外，我们都坐汽车去.", "除了鱼以外，什么菜她都喜欢吃.", "除了枣树，院子里没有别的树了."], []], ["Место", ["Оборот стоит в начале предложения или сразу после подлежащего: 他除了游泳以外，还钓鱼了.", "还, 也, 都 — сразу после запятой или после подлежащего, перед сказуемым."], []], ["把 + 在 / 到", ["После глагола стоит место — дополнение выносится вперёд с 把.", "你把枣儿放在哪儿了？ 他把笔忘在家里了. 我把那把椅子拿到楼上去了."], []], ["把 + 作 / 成", ["看作, 叫作, 选作 — считать, называть, выбирать кем-то: 他们都把他看作家里人, 上海人把“喝茶”叫作“吃茶”.", "成 — превратить, перепутать: 他把“大夫”念成了“dàfu”, 他们把这个车间发展成一个工厂."], []], ["把 + 给", ["送给, 交给, 留给, 还给, 介绍给 — кому передали: 我把钱交给了售票员, 你可以把这幅画儿留给我."], []]], "blocks": [{"id": "mean", "name": "1. 还 или 都", "intro": "«Ещё и» — 还 или 也. «Все, кроме» — 都.", "type": "mc", "items": [{"c": "Он учит и английский тоже.", "q": "除了汉语以外，他___学英语。", "o": ["还", "都", "就"], "a": ["还"], "w": "«Помимо этого ещё» — 还."}, {"c": "Пришли все, кроме Сяо Вана.", "q": "除了小王以外，我们___去了。", "o": ["都", "还", "就"], "a": ["都"], "w": "«За исключением» — 都."}, {"c": "Она ест всё, кроме рыбы.", "q": "除了鱼以外，什么菜她___喜欢吃。", "o": ["都", "还", "也"], "a": ["都"], "w": "什么…都 + «кроме» — 都."}, {"c": "Кроме неё, ещё двое тоже плохо себя чувствуют.", "q": "除了她以外，还有两个同学___觉得不舒服。", "o": ["也", "都", "就"], "a": ["也"], "w": "«Тоже» — 也."}, {"c": "Он, кроме плавания, ещё рыбачил.", "q": "他除了游泳以外，___钓鱼了。", "o": ["还", "都", "才"], "a": ["还"], "w": "Ещё одно занятие — 还."}, {"c": "Пришли все, кроме него.", "q": "除了他以外，___人都来了。", "o": ["别的", "什么", "还"], "a": ["别的"], "w": "别的人 — «остальные»."}, {"q": "除了星期三以外，每天下午我都在办公室。", "o": ["Я в кабинете каждый день, кроме среды.", "Я в кабинете только по средам.", "Кроме кабинета, по средам я ещё в аудитории."], "a": ["Я в кабинете каждый день, кроме среды."], "w": "都 — «за исключением»."}, {"q": "除了枣树，院子里没有别的树了。", "o": ["Во дворе растут только финиковые деревья.", "Кроме финиковых, во дворе есть и другие деревья.", "Во дворе нет финиковых деревьев."], "a": ["Во дворе растут только финиковые деревья."], "w": "除了… + 没有别的 — «ничего другого нет»."}]}, {"id": "pos", "name": "2. Где ставить", "intro": "В начале предложения или после подлежащего. Иногда правильных ответов два.", "type": "mc", "items": [{"q": "Кроме литературы, Лу Синь изучал ещё медицину.", "o": ["鲁迅除了文学以外，还学过医学。", "除了文学以外，鲁迅还学过医学。", "鲁迅还除了文学以外学过医学。"], "a": ["鲁迅除了文学以外，还学过医学。", "除了文学以外，鲁迅还学过医学。"], "w": "Оба места правильные."}, {"q": "Кроме китайского, он учит японский.", "o": ["除了中文以外，他还学日语。", "除了中文以外，还他学日语。", "除了中文还以外，他学日语。"], "a": ["除了中文以外，他还学日语。"], "w": "还 стоит после подлежащего, перед глаголом."}, {"q": "除了枣树，院子里没有别的树了。 — Можно ли без 以外?", "o": ["Да, 以外 иногда опускают.", "Нет, 以外 обязателен."], "a": ["Да, 以外 иногда опускают."], "w": "以外 можно опустить, 除了 — нельзя."}]}, {"id": "ba", "name": "3. 把 с 在, 到, 给, 成, 作", "intro": "Что стоит после глагола?", "type": "mc", "items": [{"q": "他把书忘___家里了。", "o": ["在", "到", "给", "成"], "a": ["在"], "w": "Где оказался — 在."}, {"q": "他们把我送___车站才跟我说“再见”。", "o": ["到", "在", "给", "作"], "a": ["到"], "w": "До какого места — 到."}, {"q": "请你把这封信交___张教授。", "o": ["给", "到", "在", "成"], "a": ["给"], "w": "Кому — 给."}, {"q": "他把“大夫”念___了“dàfu”。", "o": ["成", "作", "给", "在"], "a": ["成"], "w": "Перепутал — 成."}, {"q": "他们都把他看___家里人。", "o": ["作", "成", "到", "给"], "a": ["作"], "w": "Считать кем — 看作."}, {"q": "上海人把“喝茶”叫___“吃茶”。", "o": ["作", "在", "给", "到"], "a": ["作"], "w": "Называть — 叫作."}, {"q": "你可以把这幅画儿留___我。", "o": ["给", "在", "到", "成"], "a": ["给"], "w": "Оставить кому — 留给."}, {"q": "他们用三年的时间把这个车间发展___一个工厂。", "o": ["成", "作", "到", "给"], "a": ["成"], "w": "Превратить во что — 成."}, {"q": "我已经把那把椅子拿___楼上去了。", "o": ["到", "在", "给", "成"], "a": ["到"], "w": "Куда переместили — 到."}]}, {"id": "order", "name": "4. Порядок слов", "intro": "Нажимай на слова по порядку, чтобы собрать предложение. Нажми на слово в строке ответа, чтобы его убрать.", "type": "order", "items": [{"t": ["除了", "一张", "床", "以外", "还", "有", "两把", "椅子"], "a": ["除了一张床以外还有两把椅子"], "w": "除了…以外，还有…."}, {"t": ["除了", "他", "以外", "我们", "都", "坐", "汽车", "去"], "a": ["除了他以外我们都坐汽车去"], "w": "«За исключением» — 都."}, {"t": ["他", "除了", "游泳", "以外", "还", "钓鱼", "了"], "a": ["他除了游泳以外还钓鱼了", "除了游泳以外他还钓鱼了"], "w": "Оборот после подлежащего или в начале."}, {"t": ["他", "把", "笔", "忘", "在", "家里", "了"], "a": ["他把笔忘在家里了"], "w": "把 + что + 忘在 + место."}, {"t": ["他们", "都", "把", "他", "看", "作", "家里人"], "a": ["他们都把他看作家里人"], "w": "都 перед 把."}, {"t": ["请", "把", "这本", "书", "还", "给", "图书馆"], "a": ["请把这本书还给图书馆"], "w": "还给 + кому."}]}, {"id": "err", "name": "5. Найди ошибку", "intro": "Выбери правильный вариант. Иногда ошибки нет.", "type": "mc", "items": [{"q": "除了鱼以外，什么菜她还喜欢吃。", "o": ["除了鱼以外，什么菜她都喜欢吃。", "除了鱼以外，她还什么菜喜欢吃。", "Ошибки нет"], "a": ["除了鱼以外，什么菜她都喜欢吃。"], "w": "«Всё, кроме» — 都."}, {"q": "除了文学以外，还鲁迅学过医学。", "o": ["除了文学以外，鲁迅还学过医学。", "除了文学还以外，鲁迅学过医学。", "Ошибки нет"], "a": ["除了文学以外，鲁迅还学过医学。"], "w": "还 — после подлежащего."}, {"q": "他把书忘家里了。", "o": ["他把书忘在家里了。", "他忘把书在家里了。", "Ошибки нет"], "a": ["他把书忘在家里了。"], "w": "Нужен 在."}, {"q": "我放词典在桌子上了。", "o": ["我把词典放在桌子上了。", "我放在词典桌子上了。", "Ошибки нет"], "a": ["我把词典放在桌子上了。"], "w": "放在 + место — с 把."}, {"q": "他们把他看家里人。", "o": ["他们把他看作家里人。", "他们看他把家里人。", "Ошибки нет"], "a": ["他们把他看作家里人。"], "w": "Нужен 作."}, {"q": "除了他以外，我们都坐汽车去。", "o": ["除了他以外，我们还坐汽车去。", "除了以外他，我们都坐汽车去。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}, {"q": "除了枣树，院子里没有别的树了。", "o": ["除了枣树，院子里还有别的树了。", "除了枣树以外了，院子里没有树。", "Ошибки нет"], "a": ["Ошибки нет"], "w": "Всё верно."}]}, {"id": "tr", "name": "6. Переведи", "intro": "Выбери перевод.", "type": "mc", "items": [{"q": "Кроме него, пришли все.", "o": ["除了他以外，大家都来了。", "除了他以外，大家还来了。", "除了他以外，还大家都来了。"], "a": ["除了他以外，大家都来了。"], "w": "«Все, кроме» — 都."}, {"q": "Помимо китайского, она учит японский.", "o": ["除了汉语以外，她还学日语。", "除了汉语以外，她都学日语。", "她除了汉语，以外还学日语。"], "a": ["除了汉语以外，她还学日语。"], "w": "«Ещё и» — 还."}, {"q": "Она считает его старшим братом.", "o": ["她把他看作哥哥。", "她看他作哥哥。", "她把他看哥哥。"], "a": ["她把他看作哥哥。"], "w": "把 + кого + 看作 + кем."}, {"q": "Я перевёл этот текст на русский.", "o": ["我把这篇课文翻译成俄文了。", "我翻译这篇课文成俄文了。", "我把这篇课文翻译俄文了。"], "a": ["我把这篇课文翻译成俄文了。"], "w": "翻译成 — с 把."}]}, {"id": "say", "name": "7. Скажи сам", "intro": "Устная часть. Сначала скажи вслух, потом открой вариант. Твой ответ может отличаться и всё равно быть верным.", "type": "say", "items": [["Скажи, что кроме китайского учишь английский.", "除了汉语以外，我还学英语。"], ["Скажи, что все, кроме тебя, были в Пекине.", "除了我以外，大家都去过北京。"], ["Скажи, что любишь все фрукты, кроме бананов.", "除了香蕉以外，什么水果我都喜欢。"], ["Спроси, какие ещё музеи стоит посмотреть, кроме Гугуна.", "除了故宫以外，还有哪些博物馆应该去看看？"], ["Скажи, что положил книгу на стол.", "我把书放在桌子上了。"], ["Скажи, что подарил маме фотографию.", "我把照片送给妈妈了。"], ["Скажи, что написал 己 вместо 已.", "我把“已”写成了“己”。"], ["Скажи, что все считают её хорошим учителем.", "大家都把她看作好老师。"]]}, {"id": "theory", "name": "Правила", "type": "theory"}], "keys": "除了以外还也都把在到给成作", "store": "chule-tab", "qlabel": "Вопрос"};
+const LIVE=D.live,T=D.theory,B=D.blocks;let L=0;
+const S={};let cur=B[0].id;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isZh=s=>/[一-鿿]/.test(s);
+const fmt=q=>esc(q).replace('___','<span class="gap">？</span>').replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+function live(){
+ const [,s,q,ru]=LIVE[L];let on=false,h='';
+ for(const ch of s){if(ch==='['){on=true;continue}if(ch===']'){on=false;continue}h+=`<span class="cell${D.keys.includes(ch)?' key':''}${on?' hl':''}"><b>${esc(ch)}</b></span>`}
+ document.getElementById('cells').innerHTML=h;
+ document.getElementById('liveq').innerHTML=(q?`${esc(D.qlabel||'Вопрос')}: <span class="zh">${esc(q)}</span> · `:'')+esc(ru);
+ document.getElementById('chips').innerHTML=LIVE.map((x,i)=>`<button class="chip" data-live="${i}" aria-pressed="${i===L}">${esc(x[0])}</button>`).join('');
+}
+
+function init(id){const b=B.find(x=>x.id===id);if(!b.items)return;S[id]={order:shuf(b.items.map((_,i)=>i)),done:{},right:0}}
+B.forEach(b=>init(b.id));
+function score(){let r=0,n=0;B.forEach(b=>{if(b.type==='mc'||b.type==='order'){n+=b.items.length;r+=S[b.id].right}});document.getElementById('sc').textContent=`${r} / ${n}`}
+function tabs(){document.getElementById('tabs').innerHTML=B.map(b=>`<button data-tab="${b.id}" aria-current="${b.id===cur}">${esc(b.name)}</button>`).join('')+'<span class="score" id="sc"></span>';score()}
+
+function render(){
+ const b=B.find(x=>x.id===cur),m=document.getElementById('main');
+ if(b.type==='theory'){m.innerHTML=`<div class="blockhead"><h2>Правила</h2></div><div class="theory">${T.map(([h,li,ex])=>`<div class="task"><h3>${esc(h)}</h3><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ex.length?`<p class="ex">${ex.map(esc).join('<br>')}</p>`:''}</div>`).join('')}</div>`;return}
+ const st=S[cur];let h=`<div class="blockhead"><h2>${esc(b.name)}</h2><button class="btn ghost" data-reset="${cur}">Заново</button><p>${esc(b.intro)}</p></div>`;
+ h+=st.order.map(i=>{const it=b.items[i],d=st.done[i];
+  if(b.type==='say')return `<div class="task"><p class="q" style="font-size:18px">${esc(it[0])}</p><button class="btn ghost" data-say="${i}">${d?'Скрыть':'Показать вариант'}</button><p class="why ok ${d?'show':''}"><span class="zh" style="font-size:22px">${esc(it[1])}</span></p></div>`;
+  if(b.type==='order'){const built=d?d.built:(st['b'+i]||[]);const left=(st['p'+i]||=shuf(it.t.map((_,k)=>k))).filter(k=>!built.includes(k));
+   return `<div class="task" data-i="${i}"><div class="built">${built.map(k=>`<button class="tile" data-un="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div><div class="tray">${left.map(k=>`<button class="tile" data-put="${k}" ${d?'disabled':''}>${esc(it.t[k])}</button>`).join('')}</div>${d?'':`<div class="row"><button class="btn" data-check="${i}">Проверить</button></div>`}<p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Правильно так: '+esc(it.a[0])+'。'}</b>${esc(it.w)}`:''}</p></div>`}
+  const opts=(st['o'+i]||=shuf(it.o.filter(o=>o!=='Ошибки нет')).concat(it.o.includes('Ошибки нет')?['Ошибки нет']:[]));
+  return `<div class="task" data-i="${i}">${it.c?`<p class="ctx">${esc(it.c)}</p>`:''}<p class="q${isZh(it.q)?' zh':''}">${fmt(it.q)}</p><div class="opts">${opts.map(o=>{let c='';if(d){if(it.a.includes(o))c='right';else if(o===d.pick)c='wrong'}return `<button class="opt${isZh(o)?' zh':''} ${c}" data-pick="${esc(o)}" ${d?'disabled':''}>${esc(o)}</button>`}).join('')}</div><p class="why ${d?(d.ok?'ok ':'')+'show':''}">${d?`<b>${d.ok?'Верно':'Не совсем'}</b>${esc(it.w)}`:''}</p></div>`
+ }).join('');
+ m.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.live!==undefined){L=+t.dataset.live;live();return}
+ if(t.dataset.tab){cur=t.dataset.tab;tabs();render();try{localStorage.setItem(D.store,cur)}catch(_){}document.getElementById('main').scrollIntoView({block:'start'});return}
+ if(t.dataset.reset){init(t.dataset.reset);score();render();return}
+ const st=S[cur],b=B.find(x=>x.id===cur),box=t.closest('[data-i]'),i=box?+box.dataset.i:+t.dataset.say;
+ if(t.dataset.say!==undefined){st.done[i]=!st.done[i];render();return}
+ if(t.dataset.pick!==undefined&&!st.done[i]){const ok=b.items[i].a.includes(t.dataset.pick);st.done[i]={pick:t.dataset.pick,ok};if(ok)st.right++;score();render();return}
+ if(t.dataset.put!==undefined){(st['b'+i]||=[]).push(+t.dataset.put);render();return}
+ if(t.dataset.un!==undefined){st['b'+i]=(st['b'+i]||[]).filter(k=>k!==+t.dataset.un);render();return}
+ if(t.dataset.check!==undefined){const it=b.items[i],built=st['b'+i]||[];if(built.length<it.t.length)return;const ok=it.a.includes(built.map(k=>it.t[k]).join(''));st.done[i]={built,ok};if(ok)st.right++;score();render()}
+});
+
+try{const s=localStorage.getItem(D.store);if(s&&B.some(b=>b.id===s))cur=s}catch(_){}
+live();tabs();render();
+}
+</script>
+</body>
+</html>
